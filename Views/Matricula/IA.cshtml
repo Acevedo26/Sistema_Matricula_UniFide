@@ -1,0 +1,275 @@
+@* ============================================================
+   Vista: Views/Matricula/IA.cshtml - Página 7 del prototipo
+   ============================================================ *@
+
+@{
+    ViewData["Title"] = "Asistente IA de Matrícula";
+}
+
+<div style="background:#F0F0FF; padding:8px 32px; font-size:12px; font-weight:700; color:#4F46E5; display:flex; align-items:center; gap:6px;">
+    ✦ ASISTENTE DE MATRÍCULA CON IA
+</div>
+
+<div class="ia-page" style="padding-bottom:70px;">
+
+    <!-- SECCIÓN PRINCIPAL -->
+    <div class="ia-main">
+
+        <!-- Panel de perfil académico (izquierda) -->
+        <div class="row g-3 mb-3">
+            <div class="col-md-4">
+                <div class="ia-perfil-card">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="ia-perfil-titulo">Perfil Académico</span>
+                        <a href="#" style="font-size:11px; color:#4F46E5; font-weight:600;">Ver detalle</a>
+                    </div>
+                    <div style="font-size:12px; color:#6B7280; margin-bottom:8px;">Progreso de Carrera</div>
+                    <div style="font-size:11px; color:#6B7280; margin-bottom:4px;">Ingeniería de Sistemas</div>
+                    <div class="ia-progreso-circulo">40%</div>
+                    <div class="d-flex justify-content-center mb-2">
+                        <span style="background:#D1FAE5; color:#065F46; font-size:11px; font-weight:700; padding:2px 8px; border-radius:20px;">
+                            +5% este ciclo
+                        </span>
+                    </div>
+                    <div style="font-size:11px; font-weight:700; color:#6B7280; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px;">
+                        MATERIAS BASE DOMINADAS
+                    </div>
+                    <div class="d-flex flex-wrap gap-1">
+                        @foreach (var m in new[] { "Cálculo I", "Física II", "Algoritmos", "BD I" })
+                        {
+                            <span style="background:#EEF2FF; color:#4F46E5; font-size:11px; font-weight:600; padding:3px 8px; border-radius:20px;">✓ @m</span>
+                        }
+                    </div>
+                </div>
+
+                <!-- Horario optimizado -->
+                <div class="ia-horario-card mt-3">
+                    <div class="ia-horario-titulo">
+                        <i class="bi bi-calendar3"></i> Horario Optimizado
+                    </div>
+                    <div class="ia-horario-subtitulo">Sin cruces de horario</div>
+
+                    <div class="ia-horario-item">
+                        <div class="ia-horario-dia">LUN<br><strong>08</strong></div>
+                        <div>
+                            <div class="ia-horario-curso-nombre">Desarrollo Web</div>
+                            <div class="ia-horario-curso-detalle">Lab 304 · 2h</div>
+                        </div>
+                    </div>
+                    <div class="ia-horario-item">
+                        <div class="ia-horario-dia">MAR<br><strong>10</strong></div>
+                        <div>
+                            <div class="ia-horario-curso-nombre">Inteligencia Artificial</div>
+                            <div class="ia-horario-curso-detalle">Aula 102 · 3h</div>
+                        </div>
+                    </div>
+
+                    <button class="btn-secundario mt-2" style="width:100%; font-size:12px; background:rgba(255,255,255,0.15); color:white; border-color:rgba(255,255,255,0.3);">
+                        Ver horario completo
+                    </button>
+                </div>
+            </div>
+
+            <!-- Recomendaciones IA (centro) -->
+            <div class="col-md-8">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <h3 style="font-size:18px; font-weight:800; margin:0;">✨ Recomendados por la IA</h3>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <span style="font-size:13px; color:#6B7280; font-weight:500;">Aceptar todos</span>
+                        <button class="ia-rec-toggle activo" id="toggleTodos" onclick="toggleTodosLos()"></button>
+                    </div>
+                </div>
+
+                <!-- Recomendación #1 -->
+                <div class="ia-recomendacion-card">
+                    <div class="ia-rec-header">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="ia-rec-badge badge-prioridad-alta">#1 PRIORIDAD ALTA</span>
+                            <span style="font-size:12px; color:#6B7280;">4 Créditos</span>
+                        </div>
+                        <button class="ia-rec-toggle activo"></button>
+                    </div>
+                    <div class="ia-rec-nombre">Ingeniería de Software II</div>
+                    <div class="ia-rec-docente">Prof. Elena Rodríguez · Lun/Mie 14:00 - 16:00</div>
+                    <div class="ia-rec-razon">
+                        <i class="bi bi-lightbulb ia-rec-razon-icono" style="color:#F59E0B;"></i>
+                        <div>
+                            <div class="ia-rec-razon-titulo">¿Por qué te recomendamos este curso?</div>
+                            <div class="ia-rec-razon-texto">
+                                Este curso es prerrequisito para tu proyecto de tesis. Tomarlo ahora optimiza tu ruta
+                                crítica para graduarte en 2025 sin retrasos. Además, tienes un 92% de compatibilidad
+                                con el estilo de enseñanza de la profesora.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recomendación #2 -->
+                <div class="ia-recomendacion-card">
+                    <div class="ia-rec-header">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="ia-rec-badge badge-estrategico">#2 ESTRATÉGICO</span>
+                            <span style="font-size:12px; color:#6B7280;">3 Créditos</span>
+                        </div>
+                        <button class="ia-rec-toggle activo"></button>
+                    </div>
+                    <div class="ia-rec-nombre">Inteligencia de Negocios</div>
+                    <div class="ia-rec-docente">Prof. Carlos Mendez · Mar/Jue 10:00 - 11:30</div>
+                    <div class="ia-rec-razon">
+                        <i class="bi bi-lightbulb ia-rec-razon-icono" style="color:#F59E0B;"></i>
+                        <div>
+                            <div class="ia-rec-razon-titulo">¿Por qué te recomendamos este curso?</div>
+                            <div class="ia-rec-razon-texto">
+                                Complementa perfectamente tus habilidades en Bases de Datos (Nota: A). La demanda
+                                laboral para esta especialización ha crecido un 40% este año.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recomendación #3 -->
+                <div class="ia-recomendacion-card">
+                    <div class="ia-rec-header">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="ia-rec-badge badge-electivo">#3 ELECTIVO RECOMENDADO</span>
+                            <span style="font-size:12px; color:#6B7280;">3 Créditos</span>
+                        </div>
+                        <button class="ia-rec-toggle" id="toggleRec3" onclick="this.classList.toggle('activo')"></button>
+                    </div>
+                    <div class="ia-rec-nombre">Diseño UX/UI Avanzado</div>
+                    <div class="ia-rec-docente">Prof. Sarah Connor · Vie 09:00 - 12:00</div>
+                    <div class="ia-rec-razon">
+                        <i class="bi bi-lightbulb ia-rec-razon-icono" style="color:#F59E0B;"></i>
+                        <div>
+                            <div class="ia-rec-razon-titulo">¿Por qué te recomendamos este curso?</div>
+                            <div class="ia-rec-razon-texto">
+                                Basado en tu interés por el diseño frontend. Este horario de viernes te permite
+                                tener un día de concentración total en diseño.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CHAT IA (derecha) -->
+    <div class="ia-chat">
+        <div class="ia-chat-header">
+            <div class="ia-chat-avatar"><i class="bi bi-robot" style="color:white;"></i></div>
+            <div>
+                <div class="ia-chat-nombre">Asistente IA</div>
+                <div class="ia-chat-estado"><span class="ia-chat-punto"></span> En línea</div>
+            </div>
+        </div>
+
+        <div class="ia-chat-messages" id="chatMessages">
+            <!-- Mensajes de la IA -->
+            <div class="mensaje-ia">
+                <div class="ia-chat-avatar" style="width:28px; height:28px; font-size:12px;"><i class="bi bi-robot" style="color:white;"></i></div>
+                <div>
+                    <div class="mensaje-ia-burbuja">Hola, he analizado tu historial académico. 🎓</div>
+                    <div class="mensaje-ia-burbuja mt-1">
+                        Noté que te faltan electivas de Humanidades. ¿Te gustaría ver opciones que encajen en tus huecos de horario del Jueves?
+                    </div>
+                    <div class="mensaje-hora">10:42 AM</div>
+                </div>
+            </div>
+
+            <!-- Mensaje del usuario -->
+            <div style="display:flex; flex-direction:column; align-items:flex-end;">
+                <div class="mensaje-usuario-burbuja">Sí, muéstrame opciones de arte o música.</div>
+                <div class="mensaje-hora">10:43 AM</div>
+            </div>
+
+            <!-- IA pensando -->
+            <div class="mensaje-ia" id="mensajeThinking">
+                <div class="ia-chat-avatar" style="width:28px; height:28px; font-size:12px;"><i class="bi bi-robot" style="color:white;"></i></div>
+                <div class="ia-typing">
+                    <span></span><span></span><span></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Input del chat -->
+        <div style="padding:12px 16px; border-top:1px solid rgba(255,255,255,0.1);">
+            <div style="position:relative;">
+                <input type="text" id="chatInput"
+                       placeholder="Escribe tu pregunta..."
+                       style="width:100%; padding:10px 44px 10px 14px; background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.15); border-radius:10px; color:white; font-size:13px; outline:none; font-family:inherit;"
+                       onkeypress="if(event.key==='Enter') enviarMensaje()" />
+                <button onclick="enviarMensaje()" style="position:absolute; right:10px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; color:rgba(255,255,255,0.6); font-size:16px;">
+                    <i class="bi bi-send"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Barra inferior de total -->
+<div class="barra-total">
+    <div class="barra-total-dato">
+        <span class="barra-total-label">TOTAL SELECCIONADO</span>
+        <span class="barra-total-valor">7 Créditos</span>
+        <span class="barra-total-sub">/ 2 Cursos</span>
+    </div>
+    <div class="barra-total-dato">
+        <span class="barra-total-label">COSTO ESTIMADO</span>
+        <span class="barra-total-valor">₡193,000</span>
+    </div>
+    <div class="ms-auto">
+        <a asp-controller="Matricula" asp-action="Verificando" class="btn-primario" style="width:auto; padding:12px 28px; font-size:14px;">
+            Confirmar matrícula con IA ✨
+        </a>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    function toggleTodosLos() {
+        document.querySelectorAll('.ia-rec-toggle').forEach(t => t.classList.add('activo'));
+    }
+
+    function enviarMensaje() {
+        const input = document.getElementById('chatInput');
+        const texto = input.value.trim();
+        if (!texto) return;
+        input.value = '';
+
+        const chat = document.getElementById('chatMessages');
+
+        // Mensaje del usuario
+        const msgUser = document.createElement('div');
+        msgUser.style.cssText = 'display:flex; flex-direction:column; align-items:flex-end;';
+        msgUser.innerHTML = `<div class="mensaje-usuario-burbuja">${texto}</div>`;
+        chat.insertBefore(msgUser, document.getElementById('mensajeThinking'));
+
+        chat.scrollTop = chat.scrollHeight;
+
+        // Respuesta IA simulada
+        setTimeout(() => {
+            const respuestas = [
+                "Encontré 3 opciones de electivas de arte disponibles en tu horario del Jueves: Historia del Arte II, Apreciación Musical y Fotografía Digital.",
+                "Basándome en tu perfil, te recomiendo Historia del Arte II. Tiene el mejor horario y complementa tu carrera.",
+                "¿Quieres que agregue Historia del Arte II a tus recomendaciones? Tiene 2 créditos y el profesor tiene excelente reputación."
+            ];
+            const respuesta = respuestas[Math.floor(Math.random() * respuestas.length)];
+
+            const msgIA = document.createElement('div');
+            msgIA.className = 'mensaje-ia';
+            msgIA.innerHTML = `
+                <div class="ia-chat-avatar" style="width:28px;height:28px;font-size:12px;">
+                    <i class="bi bi-robot" style="color:white;"></i>
+                </div>
+                <div>
+                    <div class="mensaje-ia-burbuja">${respuesta}</div>
+                    <div class="mensaje-hora">${new Date().toLocaleTimeString('es-CR', {hour:'2-digit', minute:'2-digit'})}</div>
+                </div>`;
+            chat.insertBefore(msgIA, document.getElementById('mensajeThinking'));
+            chat.scrollTop = chat.scrollHeight;
+        }, 1200);
+    }
+</script>
+}

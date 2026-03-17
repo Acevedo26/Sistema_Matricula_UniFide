@@ -1,0 +1,196 @@
+@* ============================================================
+   Vista: Views/Calendario/Index.cshtml - Página 9
+   ============================================================ *@
+
+@{
+    ViewData["Title"] = "Calendario Académico";
+    var mesActual = "Febrero 2026";
+    var dias = Enumerable.Range(1, 31).ToList();
+}
+
+<div class="calendario-page">
+
+    <!-- CALENDARIO PRINCIPAL -->
+    <div class="calendario-principal">
+        <div class="calendario-header">
+            <div>
+                <h1 class="calendario-titulo">@mesActual</h1>
+                <p class="calendario-subtitulo">Planifica tu éxito académico</p>
+            </div>
+            <div class="calendario-navegacion">
+                <button class="btn-nav-calendario"><i class="bi bi-chevron-left"></i></button>
+                <button class="btn-hoy">Hoy</button>
+                <button class="btn-nav-calendario"><i class="bi bi-chevron-right"></i></button>
+                <button class="btn-nuevo-evento">
+                    <i class="bi bi-plus-lg"></i> Nuevo Evento
+                </button>
+            </div>
+        </div>
+
+        <!-- Leyenda de tipos de evento -->
+        <div class="calendario-leyenda">
+            <div class="leyenda-item">
+                <span class="leyenda-punto" style="background:#4F46E5;"></span> Clases
+            </div>
+            <div class="leyenda-item">
+                <span class="leyenda-punto" style="background:#EF4444;"></span> Exámenes
+            </div>
+            <div class="leyenda-item">
+                <span class="leyenda-punto" style="background:#F59E0B;"></span> Entregas
+            </div>
+            <div class="leyenda-item">
+                <span class="leyenda-punto" style="background:#F97316;"></span> Institucional
+            </div>
+        </div>
+
+        <!-- Grid del calendario -->
+        <div class="cal-grid">
+            <!-- Encabezados de días -->
+            @foreach (var dia in new[] { "DOM", "LUN", "MAR", "MIÉ", "JUE", "VIE", "SÁB" })
+            {
+                <div class="cal-dia-header">@dia</div>
+            }
+
+            <!-- Días del mes anterior (29, 30, 31) -->
+            @foreach (var d in new[] { 29, 30, 31 })
+            {
+                <div class="cal-dia" style="color:#D1D5DB;">
+                    <div class="cal-dia-numero" style="color:#D1D5DB;">@d</div>
+                </div>
+            }
+
+            <!-- Días del mes actual (1-28) -->
+            @for (int d = 1; d <= 28; d++)
+            {
+                bool esHoy = d == 15;
+                var eventos = new List<(string color, string tipo)>();
+                if (d == 1) eventos.Add(("#F59E0B", "entrega"));
+                if (d == 3 || d == 8 || d == 10 || d == 15 || d == 17 || d == 19 || d == 22 || d == 24 || d == 25 || d == 26 || d == 28)
+                    eventos.Add(("#4F46E5", "clase"));
+                if (d == 21) eventos.Add(("#EF4444", "examen"));
+                if (d == 10) eventos.Add(("#4F46E5", "clase2"));
+                if (d == 24 || d == 25) eventos.Add(("#F59E0B", "entrega2"));
+
+                <div class="cal-dia @(esHoy ? "hoy" : "")">
+                    <div class="cal-dia-numero @(esHoy ? "text-white" : "")">@d</div>
+                    @if (eventos.Any())
+                    {
+                        <div class="cal-eventos">
+                            @foreach (var ev in eventos.Take(3))
+                            {
+                                <span class="cal-punto" style="background:@ev.color;"></span>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+
+            <!-- Días del mes siguiente -->
+            @for (int d = 1; d <= 4; d++)
+            {
+                <div class="cal-dia" style="color:#D1D5DB;">
+                    <div class="cal-dia-numero" style="color:#D1D5DB;">@d</div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- SIDEBAR: Línea de tiempo -->
+    <div class="calendario-sidebar">
+        <div class="sidebar-titulo">
+            <h3>Línea de Tiempo</h3>
+            <a href="#" class="ver-todos">Ver todo</a>
+        </div>
+
+        <!-- Evento: Examen -->
+        <div class="evento-timeline">
+            <div class="evento-punto" style="background:#EF4444; box-shadow:0 0 0 2px #EF4444;"></div>
+            <div class="evento-linea-vertical"></div>
+            <div class="evento-card" style="border-left-color:#EF4444;">
+                <div class="evento-tipo" style="color:#EF4444;">EXAMEN</div>
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="evento-nombre">Cálculo Diferencial</div>
+                        <div class="evento-subtitulo">Unidad 1 y 2</div>
+                    </div>
+                    <span style="font-size:11px; font-weight:700; color:#6B7280;">21 Ene</span>
+                </div>
+                <div class="evento-meta">
+                    <span style="color:#EF4444; font-size:11px; font-weight:600;">
+                        <i class="bi bi-clock me-1"></i>Faltan 21 días
+                    </span>
+                    <span style="font-size:11px; color:#6B7280;">Peso: 30%</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Evento: Entrega -->
+        <div class="evento-timeline">
+            <div class="evento-punto" style="background:#F59E0B; box-shadow:0 0 0 2px #F59E0B;"></div>
+            <div class="evento-linea-vertical"></div>
+            <div class="evento-card" style="border-left-color:#F59E0B;">
+                <div class="evento-tipo" style="color:#F59E0B;">ENTREGA</div>
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="evento-nombre">Proyecto I: Estructuras</div>
+                        <div class="evento-subtitulo">Programación Avanzada</div>
+                    </div>
+                    <span style="font-size:11px; font-weight:700; color:#6B7280;">24 Ene</span>
+                </div>
+                <div class="evento-meta">
+                    <div style="width:22px; height:22px; background:#4F46E5; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:9px; color:white; font-weight:700;">TU</div>
+                    <span style="font-size:11px; color:#F59E0B; font-weight:600;">11:59 PM</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Separador -->
+        <div class="evento-timeline">
+            <div class="evento-punto" style="background:#F97316; box-shadow:0 0 0 2px #F97316;"></div>
+            <div class="evento-linea-vertical"></div>
+            <div class="evento-card" style="border-left-color:#F97316;">
+                <div class="evento-tipo" style="color:#F97316;">INSTITUCIONAL</div>
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="evento-nombre">Inicio del Semestre</div>
+                    </div>
+                    <span style="font-size:11px; font-weight:700; color:#6B7280;">25 Ene</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- FIN DE ENERO -->
+        <div style="font-size:10px; font-weight:700; color:#9CA3AF; text-transform:uppercase; letter-spacing:0.5px; margin: 12px 0; padding-left:28px;">
+            FIN DE ENERO
+        </div>
+
+        <!-- Evento: Clase -->
+        <div class="evento-timeline">
+            <div class="evento-punto" style="background:#4F46E5; box-shadow:0 0 0 2px #4F46E5; opacity:0.5;"></div>
+            <div class="evento-card" style="border-left-color:#4F46E5; opacity:0.7;">
+                <div class="evento-tipo" style="color:#4F46E5;">CLASE</div>
+                <div class="d-flex justify-content-between align-items-start">
+                    <div class="evento-nombre">Física II</div>
+                    <span style="font-size:11px; font-weight:700; color:#6B7280;">2 Feb</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Resumen del mes -->
+        <div style="background:#EEF2FF; border-radius:12px; padding:16px; margin-top:12px;">
+            <div style="font-size:12px; font-weight:700; color:#4F46E5; margin-bottom:12px; display:flex; align-items:center; gap:6px;">
+                📈 Resumen del Mes
+            </div>
+            <div class="d-flex justify-content-around">
+                <div class="text-center">
+                    <div style="font-size:24px; font-weight:800; color:#111827;">4</div>
+                    <div style="font-size:11px; color:#6B7280;">Exámenes Totales</div>
+                </div>
+                <div class="text-center">
+                    <div style="font-size:24px; font-weight:800; color:#111827;">12</div>
+                    <div style="font-size:11px; color:#6B7280;">Tareas Pendientes</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

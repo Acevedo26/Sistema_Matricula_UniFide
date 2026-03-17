@@ -1,0 +1,242 @@
+@* ============================================================
+   Vista: Views/Inicio/Index.cshtml
+   Descripción: Dashboard principal del estudiante autenticado.
+                Muestra métricas académicas, cursos activos,
+                progreso de matrícula y recomendaciones IA.
+                Idéntica a la Página 2 del prototipo.
+   ============================================================ *@
+
+@model ProyectoFinal_AcevedoJoseAndres.ViewModels.DashboardEstudianteViewModel
+@{
+    ViewData["Title"] = "Mi Dashboard";
+}
+
+<div class="dashboard-page pb-5">
+
+    <!-- ==============================================
+         SECCIÓN SUPERIOR: Bienvenida + Acción matrícula
+         ============================================== -->
+    <div class="dashboard-bienvenida">
+        <div class="bienvenida-texto">
+            <div class="badge-periodo">
+                <span class="badge-activo"></span>
+                Periodo @Model.PeriodoActual
+            </div>
+            <h1>Buenos días, @Model.NombreEstudiante.Split(' ')[0] 👋</h1>
+            <p class="bienvenida-descripcion">
+                Tienes notificaciones importantes sobre tu matrícula.
+                Recuerda completar el proceso antes de la fecha límite para asegurar tus cupos.
+            </p>
+        </div>
+
+        <!-- Tarjeta de acción: matrícula en curso -->
+        <div class="card-accion-matricula">
+            <div class="alerta-titulo">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+                Acción requerida
+            </div>
+            <h3>Matrícula en curso</h3>
+            <p>Tu proceso está incompleto.</p>
+            <div class="progress-bar-wrapper">
+                <div class="progress-bar-fill" style="width: @Model.PorcentajeProgreso%"></div>
+            </div>
+            <div class="progress-label">
+                <span>Progreso</span>
+                <span>@Model.PorcentajeProgreso%</span>
+            </div>
+            <a asp-controller="Matricula" asp-action="Index" class="btn-primario" style="font-size:13px; padding:10px 16px;">
+                Ir a matricularme →
+            </a>
+        </div>
+    </div>
+
+    <!-- ==============================================
+         MÉTRICAS DEL ESTUDIANTE
+         ============================================== -->
+    <div class="dashboard-metricas">
+        <div class="metrica-card">
+            <div class="metrica-icono"><i class="bi bi-award"></i></div>
+            <div class="metrica-valor">@Model.CreditosAprobados</div>
+            <div class="metrica-label">Créditos Aprobados</div>
+        </div>
+        <div class="metrica-card">
+            <div class="metrica-icono"><i class="bi bi-journal-text"></i></div>
+            <div class="metrica-valor">@Model.CursosActivos</div>
+            <div class="metrica-label">Cursos Activos</div>
+        </div>
+        <div class="metrica-card">
+            <div class="metrica-icono"><i class="bi bi-bar-chart"></i></div>
+            <div class="metrica-valor">@Model.Promedio.ToString("F1")</div>
+            <div class="metrica-label">Promedio (GPA)</div>
+        </div>
+        <div class="metrica-card">
+            <div class="metrica-icono"><i class="bi bi-calendar-event"></i></div>
+            <div class="metrica-valor">@Model.DiasRestantesMatricula</div>
+            <div class="metrica-label">Días Restantes</div>
+        </div>
+    </div>
+
+    <!-- ==============================================
+         CONTENIDO PRINCIPAL: Cursos + Sidebar
+         ============================================== -->
+    <div class="dashboard-contenido">
+
+        <!-- COLUMNA IZQUIERDA -->
+        <div>
+            <!-- Progreso de matrícula (paso a paso) -->
+            <div class="card-progreso mb-4">
+                <div class="card-progreso-header">
+                    <h3>Mi progreso de matrícula</h3>
+                    <span class="badge-paso">Paso @Model.PasoActualMatricula de 5</span>
+                </div>
+
+                <!-- Barra de progreso -->
+                <div class="progress-bar-wrapper mb-3">
+                    <div class="progress-bar-fill" style="width:80%"></div>
+                </div>
+                <div class="d-flex justify-content-between mb-3" style="font-size:12px; color:#6B7280;">
+                    <span>Completado</span>
+                    <span style="color:#4F46E5; font-weight:700;">80%</span>
+                </div>
+
+                <!-- Pasos individuales -->
+                <div class="paso-item">
+                    <div class="paso-icono completado"><i class="bi bi-check"></i></div>
+                    <span class="paso-texto completado">Datos Personales</span>
+                </div>
+                <div class="paso-item">
+                    <div class="paso-icono completado"><i class="bi bi-check"></i></div>
+                    <span class="paso-texto completado">Selección de Cursos</span>
+                </div>
+                <div class="paso-item">
+                    <div class="paso-icono completado"><i class="bi bi-check"></i></div>
+                    <span class="paso-texto completado">Validación de Prerrequisitos</span>
+                </div>
+                <div class="paso-item">
+                    <div class="paso-icono activo"><i class="bi bi-circle-fill" style="font-size:8px;"></i></div>
+                    <span class="paso-texto activo">Pago de Matrícula</span>
+                    <a asp-controller="Matricula" asp-action="Pago" class="paso-accion">Pagar ahora</a>
+                </div>
+            </div>
+
+            <!-- Mis cursos este semestre -->
+            <div class="card-base">
+                <div class="section-titulo">
+                    <h3>Mis cursos este semestre</h3>
+                    <a href="#" class="ver-todos">Ver todos</a>
+                </div>
+
+                <div class="cursos-semestre-lista">
+                    @foreach (var curso in Model.CursosActuales)
+                    {
+                        <div class="curso-item-row">
+                            <div class="curso-avatar" style="background-color: @curso.ColorEtiqueta;">
+                                @curso.Codigo
+                            </div>
+                            <div class="curso-info">
+                                <div class="curso-nombre">@curso.Nombre</div>
+                                <div class="curso-detalle">
+                                    <i class="bi bi-clock" style="font-size:10px;"></i>
+                                    @curso.Horario
+                                    <i class="bi bi-geo-alt" style="font-size:10px;"></i>
+                                    @curso.Aula
+                                </div>
+                            </div>
+                            <span class="badge-modalidad @(curso.Modalidad == "Presencial" ? "badge-presencial" :
+                                                            curso.Modalidad == "Virtual" ? "badge-virtual" :
+                                                            "badge-hibrido")">
+                                @curso.Modalidad
+                            </span>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- COLUMNA DERECHA (Sidebar) -->
+        <div class="dashboard-sidebar">
+
+            <!-- Recomendaciones IA -->
+            <div class="card-recomendaciones-ia">
+                <div class="ia-header">
+                    <div class="ia-titulo">
+                        <span>✨ Recomendaciones IA</span>
+                    </div>
+                    <span class="badge-beta">BETA</span>
+                </div>
+                <p class="ia-subtitulo">Basado en tu historial académico, te sugerimos:</p>
+
+                @foreach (var rec in Model.RecomendacionesIA)
+                {
+                    <div class="recomendacion-item">
+                        <div>
+                            <div class="recomendacion-nombre">@rec.Nombre</div>
+                            <div class="recomendacion-tipo">@rec.Tipo · @rec.Creditos Créditos</div>
+                        </div>
+                        <i class="bi bi-arrow-right" style="opacity:0.6;"></i>
+                    </div>
+                }
+            </div>
+
+            <!-- Horario de hoy -->
+            <div class="card-horario-hoy">
+                <div class="horario-header">
+                    <h4>Horario Hoy</h4>
+                    <span class="horario-fecha">27 Ago</span>
+                </div>
+
+                @foreach (var evento in Model.HorarioHoy)
+                {
+                    <div class="horario-item">
+                        <span class="horario-hora">@evento.Hora</span>
+                        <div class="horario-linea"></div>
+                        <div>
+                            @if (!string.IsNullOrEmpty(evento.NombreCurso) && evento.NombreCurso != "Tiempo libre")
+                            {
+                                <div class="horario-clase-nombre">@evento.NombreCurso</div>
+                                <div class="horario-clase-detalle">
+                                    @evento.Ubicacion
+                                    @if (!string.IsNullOrEmpty(evento.NombreDocente))
+                                    {
+                                        <span> · @evento.NombreDocente</span>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="horario-clase-nombre" style="color:#9CA3AF;">Tiempo libre</div>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <!-- Logros -->
+            <div class="card-logros">
+                <div class="section-titulo">
+                    <h4 style="font-size:14px; font-weight:700;">Logros</h4>
+                    <a href="#" class="ver-todos">Ver todo</a>
+                </div>
+                <div class="logros-grid">
+                    <div class="logro-item activo">
+                        <div class="logro-icono">🏆</div>
+                        <div class="logro-nombre">Honor</div>
+                    </div>
+                    <div class="logro-item activo">
+                        <div class="logro-icono">🥇</div>
+                        <div class="logro-nombre">Top 10%</div>
+                    </div>
+                    <div class="logro-item bloqueado">
+                        <div class="logro-icono">🔒</div>
+                        <div class="logro-nombre">Investigador</div>
+                    </div>
+                    <div class="logro-item bloqueado">
+                        <div class="logro-icono">🔒</div>
+                        <div class="logro-nombre">Mentor</div>
+                    </div>
+                </div>
+            </div>
+
+        </div><!-- fin sidebar -->
+    </div><!-- fin contenido -->
+</div>

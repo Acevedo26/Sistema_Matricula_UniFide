@@ -1,0 +1,95 @@
+@using ProyectoFinal_AcevedoJoseAndres.Models
+@model IEnumerable<Curso>
+@{
+    ViewData["Title"] = "Gestión de Cursos";
+    Layout = "_LayoutAdmin";
+}
+
+<div style="padding:28px;">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 style="font-size:22px; font-weight:800; margin-bottom:3px;">Gestión de Cursos</h1>
+            <p style="font-size:12px; color:#6B7280; margin:0;">Administra el catálogo de cursos del sistema</p>
+        </div>
+        <a asp-controller="Curso" asp-action="Crear" class="btn-primario" style="width:auto; padding:10px 20px;">
+            <i class="bi bi-plus-lg me-2"></i>Nuevo Curso
+        </a>
+    </div>
+
+    <div class="card-base mb-4">
+        <div class="d-flex gap-3 align-items-center flex-wrap">
+            <div style="position:relative; flex:1; max-width:300px;">
+                <i class="bi bi-search" style="position:absolute; left:12px; top:50%; transform:translateY(-50%); color:#9CA3AF; font-size:14px;"></i>
+                <input type="text" class="campo-input campo-input-sin-icono" placeholder="Buscar curso..."
+                       style="padding-left:36px; background:#F9FAFB;" id="buscadorCurso" />
+            </div>
+            <div class="ms-auto" style="font-size:12px; color:#6B7280;">
+                <strong>@Model.Count()</strong> cursos
+            </div>
+        </div>
+    </div>
+
+    <div class="card-base p-0" style="overflow:hidden;">
+        <table class="tabla-admin">
+            <thead>
+                <tr>
+                    <th>CÓDIGO</th><th>NOMBRE</th><th>CARRERA</th>
+                    <th>CRÉDITOS</th><th>SEMESTRE</th><th>ESTADO</th>
+                    <th style="text-align:center;">ACCIONES</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var c in Model)
+                {
+                    <tr>
+                        <td><span style="font-weight:700; color:#4F46E5; font-family:monospace; font-size:13px;">@c.Codigo</span></td>
+                        <td>
+                            <div style="font-weight:600;">@c.Nombre</div>
+                            @if (!string.IsNullOrEmpty(c.Descripcion))
+                            {
+                                <div style="font-size:11px; color:#9CA3AF; max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                                    @c.Descripcion
+                                </div>
+                            }
+                        </td>
+                        <td style="color:#6B7280; font-size:12px;">@(c.Carrera?.Nombre ?? "—")</td>
+                        <td><span class="creditos-badge" style="font-size:11px;">@c.Creditos cr</span></td>
+                        <td style="color:#6B7280; font-size:12px;">@(c.SemestreRecomendado.HasValue ? $"Sem. {c.SemestreRecomendado}" : "—")</td>
+                        <td>
+                            @if (c.EstaActivo)
+                            {
+                                <span class="badge-estado-activo">Activo</span>
+                            }
+                            else
+                            {
+                                <span class="badge-estado-inactivo">Inactivo</span>
+                            }
+                        </td>
+                        <td style="text-align:center;">
+                            <a asp-controller="Curso" asp-action="Editar" asp-route-id="@c.Id"
+                               class="btn-accion editar" title="Editar"><i class="bi bi-pencil"></i></a>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="7" class="text-center py-5" style="color:#9CA3AF;">
+                        <i class="bi bi-journal" style="font-size:32px; display:block; margin-bottom:8px;"></i>
+                        No hay cursos. <a asp-controller="Curso" asp-action="Crear" style="color:#4F46E5; font-weight:600;">Crear el primero</a>
+                    </td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    document.getElementById('buscadorCurso').addEventListener('input', function () {
+        const t = this.value.toLowerCase();
+        document.querySelectorAll('.tabla-admin tbody tr').forEach(f => {
+            f.style.display = f.textContent.toLowerCase().includes(t) ? '' : 'none';
+        });
+    });
+</script>
+}

@@ -1,0 +1,109 @@
+@model ProyectoFinal_AcevedoJoseAndres.ViewModels.CarreraViewModel
+@{
+    ViewData["Title"] = "Editar Carrera";
+    Layout = "_LayoutAdmin";
+}
+
+<div style="padding:28px; max-width:680px;">
+    <div class="d-flex align-items-center gap-3 mb-4">
+        <a asp-controller="Carrera" asp-action="Index" class="btn-secundario" style="padding:8px 12px;"><i class="bi bi-arrow-left"></i></a>
+        <div>
+            <h1 style="font-size:22px; font-weight:800; margin:0;">Editar Carrera</h1>
+            <p style="font-size:12px; color:#6B7280; margin:0;">Modificando: <strong>@Model.Nombre</strong></p>
+        </div>
+    </div>
+
+    <div class="card-base">
+        <form asp-controller="Carrera" asp-action="Editar" asp-route-id="@Model.Id" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="Id" />
+
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <div class="campo-grupo">
+                        <label class="campo-label">Código <span style="color:#EF4444;">*</span></label>
+                        <div class="campo-input-wrapper">
+                            <i class="bi bi-hash campo-icono"></i>
+                            <input asp-for="Codigo" class="campo-input" maxlength="10" style="text-transform:uppercase;" />
+                        </div>
+                        <span asp-validation-for="Codigo" style="color:#EF4444; font-size:11px;"></span>
+                    </div>
+                </div>
+                <div class="col-md-8">
+                    <div class="campo-grupo">
+                        <label class="campo-label">Nombre <span style="color:#EF4444;">*</span></label>
+                        <div class="campo-input-wrapper">
+                            <i class="bi bi-mortarboard campo-icono"></i>
+                            <input asp-for="Nombre" class="campo-input" />
+                        </div>
+                        <span asp-validation-for="Nombre" style="color:#EF4444; font-size:11px;"></span>
+                    </div>
+                </div>
+
+                <div class="col-12">
+                    <div class="campo-grupo">
+                        <label class="campo-label">Descripción</label>
+                        <textarea asp-for="Descripcion" rows="3" class="campo-input campo-input-sin-icono"></textarea>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="campo-grupo">
+                        <label class="campo-label">Duración (semestres) <span style="color:#EF4444;">*</span></label>
+                        <div class="campo-input-wrapper">
+                            <i class="bi bi-calendar campo-icono"></i>
+                            <input asp-for="DuracionSemestres" type="number" min="4" max="12" class="campo-input" />
+                        </div>
+                        <span asp-validation-for="DuracionSemestres" style="color:#EF4444; font-size:11px;"></span>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="campo-grupo">
+                        <label class="campo-label">Créditos Totales <span style="color:#EF4444;">*</span></label>
+                        <div class="campo-input-wrapper">
+                            <i class="bi bi-award campo-icono"></i>
+                            <input asp-for="CreditosTotales" type="number" min="1" class="campo-input" />
+                        </div>
+                        <span asp-validation-for="CreditosTotales" style="color:#EF4444; font-size:11px;"></span>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="campo-grupo">
+                        <label class="campo-label">Modalidad</label>
+                        <select asp-for="Modalidad" class="campo-input campo-input-sin-icono"
+                                asp-items="Html.GetEnumSelectList<ProyectoFinal_AcevedoJoseAndres.Models.ModalidadCarrera>()">
+                        </select>
+                    </div>
+                </div>
+
+                <div class="col-12">
+                    <div class="campo-grupo">
+                        <label class="campo-label">Área de Conocimiento</label>
+                        <div class="campo-input-wrapper">
+                            <i class="bi bi-bookmark campo-icono"></i>
+                            <input asp-for="AreaConocimiento" class="campo-input" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12">
+                    <label class="d-flex align-items-center gap-2" style="cursor:pointer; font-size:13px;">
+                        <input asp-for="EstaActiva" type="checkbox" style="width:16px; height:16px; accent-color:#4F46E5;" />
+                        Carrera activa
+                    </label>
+                </div>
+            </div>
+
+            <div class="d-flex gap-3 mt-4 pt-3" style="border-top:1px solid #F3F4F6;">
+                <button type="submit" class="btn-primario" style="width:auto; padding:11px 28px;">
+                    <i class="bi bi-check-lg me-2"></i>Guardar Cambios
+                </button>
+                <a asp-controller="Carrera" asp-action="Index" class="btn-secundario">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts { @await Html.PartialAsync("_ValidationScriptsPartial") }

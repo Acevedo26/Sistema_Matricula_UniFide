@@ -1,0 +1,229 @@
+@* ============================================================
+   Vista: Views/Matricula/Pago.cshtml - Página 6 del prototipo
+   ============================================================ *@
+
+@model ProyectoFinal_AcevedoJoseAndres.ViewModels.PagoMatriculaViewModel
+@{
+    ViewData["Title"] = "Finalizar Matrícula";
+}
+
+<!-- STEPPER -->
+<div class="stepper">
+    <div class="step-item completado"><div class="step-circulo"><i class="bi bi-check"></i></div><div class="step-label">Selección</div></div>
+    <div class="step-item completado"><div class="step-circulo"><i class="bi bi-check"></i></div><div class="step-label">Validación</div></div>
+    <div class="step-item activo"><div class="step-circulo">3</div><div class="step-label">Pago</div></div>
+    <div class="step-item pendiente"><div class="step-circulo">4</div><div class="step-label">Confirmación</div></div>
+</div>
+
+<div class="pago-page">
+    <div class="pago-titulo">
+        <h1>Finalizar Matrícula</h1>
+        <p>Revisa tus cursos seleccionados y completa el pago para confirmar tu matrícula.</p>
+    </div>
+
+    <form asp-controller="Matricula" asp-action="Pago" method="post" id="formPago">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="MatriculaId" />
+
+        <div class="pago-grid">
+
+            <!-- COLUMNA IZQUIERDA: Cursos + Método de pago -->
+            <div>
+
+                <!-- Resumen de cursos -->
+                <div class="card-base mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-list-ul" style="color:#4F46E5;"></i>
+                            <span style="font-size:14px; font-weight:700;">Resumen de cursos</span>
+                        </div>
+                        <span style="background:#EEF2FF; color:#4F46E5; font-size:11px; font-weight:700; padding:3px 10px; border-radius:20px;">
+                            @Model.CursosSeleccionados.Count cursos seleccionados
+                        </span>
+                    </div>
+
+                    <table class="tabla-cursos">
+                        <thead>
+                            <tr>
+                                <th>CURSO</th>
+                                <th>CRÉDITOS</th>
+                                <th>PRECIO</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var curso in Model.CursosSeleccionados)
+                            {
+                                <tr>
+                                    <td>@curso.Nombre</td>
+                                    <td>@curso.Creditos</td>
+                                    <td>₡@curso.Precio.ToString("N0")</td>
+                                </tr>
+                            }
+                            <tr class="total-row">
+                                <td colspan="2"><strong>Total Matrícula</strong></td>
+                                <td><strong>₡@Model.TotalCursos.ToString("N0")</strong></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Métodos de pago -->
+                <div class="card-base">
+                    <h3 style="font-size:14px; font-weight:700; margin-bottom:14px;">Elige tu método de pago</h3>
+
+                    <div class="metodos-pago-lista">
+
+                        <!-- Tarjeta de Crédito/Débito -->
+                        <div class="metodo-pago-opcion seleccionado" id="opcionTarjeta" onclick="seleccionarMetodo('tarjeta')">
+                            <div class="metodo-pago-header">
+                                <div class="metodo-pago-radio"></div>
+                                <i class="bi bi-credit-card metodo-pago-icono" style="color:#4F46E5;"></i>
+                                <span class="metodo-pago-nombre">Tarjeta de Crédito / Débito</span>
+                                <div class="metodo-pago-logos">
+                                    <span class="logo-tarjeta">VISA</span>
+                                    <span class="logo-tarjeta">MC</span>
+                                </div>
+                            </div>
+
+                            <!-- Campos de tarjeta -->
+                            <div class="tarjeta-campos" id="camposTarjeta">
+                                <div class="campo-grupo mt-3">
+                                    <label class="campo-label">Número de tarjeta</label>
+                                    <div class="campo-input-wrapper">
+                                        <i class="bi bi-credit-card campo-icono"></i>
+                                        <input asp-for="NumeroTarjeta" class="campo-input"
+                                               placeholder="0000 0000 0000 0000"
+                                               maxlength="19"
+                                               oninput="formatearTarjeta(this)" />
+                                    </div>
+                                </div>
+                                <div class="tarjeta-fila">
+                                    <div class="campo-grupo">
+                                        <label class="campo-label">Fecha de expiración</label>
+                                        <div class="campo-input-wrapper">
+                                            <i class="bi bi-calendar campo-icono"></i>
+                                            <input asp-for="FechaExpiracion" class="campo-input"
+                                                   placeholder="MM / YY" maxlength="7" />
+                                        </div>
+                                    </div>
+                                    <div class="campo-grupo">
+                                        <label class="campo-label">CVC / CVV</label>
+                                        <div class="campo-input-wrapper">
+                                            <i class="bi bi-shield-lock campo-icono"></i>
+                                            <input asp-for="CvvTarjeta" class="campo-input"
+                                                   placeholder="123" maxlength="4" type="password" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="campo-grupo">
+                                    <label class="campo-label">Nombre en la tarjeta</label>
+                                    <input asp-for="NombreTarjeta" class="campo-input campo-input-sin-icono"
+                                           placeholder="Como aparece en la tarjeta" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- SINPE Móvil -->
+                        <div class="metodo-pago-opcion" id="opcionSinpe" onclick="seleccionarMetodo('sinpe')">
+                            <div class="metodo-pago-header">
+                                <div class="metodo-pago-radio"></div>
+                                <i class="bi bi-phone metodo-pago-icono" style="color:#10B981;"></i>
+                                <div>
+                                    <span class="metodo-pago-nombre">SINPE Móvil</span>
+                                    <div style="font-size:11px; color:#6B7280;">Paga usando tu número de teléfono</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Cajas de la Universidad -->
+                        <div class="metodo-pago-opcion" id="opcionCajas" onclick="seleccionarMetodo('cajas')">
+                            <div class="metodo-pago-header">
+                                <div class="metodo-pago-radio"></div>
+                                <i class="bi bi-building metodo-pago-icono" style="color:#F59E0B;"></i>
+                                <div>
+                                    <span class="metodo-pago-nombre">Cajas de la Universidad</span>
+                                    <div style="font-size:11px; color:#6B7280;">
+                                        <a href="#" style="color:#4F46E5; font-weight:600; font-size:11px;">
+                                            Generar boleta para pago presencial
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div><!-- fin columna izquierda -->
+
+            <!-- SIDEBAR: Resumen de pago -->
+            <div class="sidebar-pago">
+                <div class="card-resumen-pago">
+                    <div class="resumen-linea">
+                        <span>Total Cursos</span>
+                        <span>₡@Model.TotalCursos.ToString("N0")</span>
+                    </div>
+                    <div class="resumen-linea">
+                        <span>Cargos administrativos</span>
+                        <span class="badge-gratis">Gratis</span>
+                    </div>
+                    <div class="resumen-linea total">
+                        <span>Total a pagar</span>
+                        <span class="valor-total">₡@Model.TotalAPagar.ToString("N0")</span>
+                    </div>
+
+                    <button type="submit" class="btn-primario mt-3" id="btnPagar">
+                        <i class="bi bi-shield-lock me-1"></i>
+                        Pagar ₡@Model.TotalAPagar.ToString("N0") ahora
+                    </button>
+
+                    <p style="font-size:11px; color:#9CA3AF; text-align:center; margin-top:10px; line-height:1.4;">
+                        Al hacer clic en "Pagar", aceptas los
+                        <a href="#" style="color:#4F46E5;">Términos y Condiciones</a>
+                        de UniMatrícula.
+                    </p>
+                </div>
+
+                <!-- Soporte -->
+                <div class="card-base" style="text-align:center; padding:16px;">
+                    <i class="bi bi-headset" style="color:#4F46E5; font-size:20px; margin-bottom:6px;"></i>
+                    <div style="font-size:13px; font-weight:700; margin-bottom:3px;">¿Necesitas ayuda?</div>
+                    <a href="#" style="font-size:12px; color:#4F46E5; text-decoration:none; font-weight:600;">
+                        Contacta a soporte académico
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+<script>
+    function seleccionarMetodo(metodo) {
+        // Quitar selección de todos
+        document.querySelectorAll('.metodo-pago-opcion').forEach(o => o.classList.remove('seleccionado'));
+        document.getElementById('camposTarjeta').style.display = 'none';
+
+        if (metodo === 'tarjeta') {
+            document.getElementById('opcionTarjeta').classList.add('seleccionado');
+            document.getElementById('camposTarjeta').style.display = 'block';
+        } else if (metodo === 'sinpe') {
+            document.getElementById('opcionSinpe').classList.add('seleccionado');
+        } else {
+            document.getElementById('opcionCajas').classList.add('seleccionado');
+        }
+    }
+
+    function formatearTarjeta(input) {
+        let valor = input.value.replace(/\D/g, '');
+        valor = valor.replace(/(\d{4})(?=\d)/g, '$1 ');
+        input.value = valor.trim();
+    }
+
+    document.getElementById('formPago').addEventListener('submit', function() {
+        const btn = document.getElementById('btnPagar');
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Procesando pago...';
+        btn.disabled = true;
+    });
+</script>
+}

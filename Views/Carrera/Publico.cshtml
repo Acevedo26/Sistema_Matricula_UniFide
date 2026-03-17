@@ -1,0 +1,95 @@
+@using ProyectoFinal_AcevedoJoseAndres.Models
+@model IEnumerable<Carrera>
+@{
+    ViewData["Title"] = "Carreras Disponibles";
+    var colores = new[] { "#4F46E5", "#7C3AED", "#06B6D4", "#10B981", "#F59E0B", "#EF4444" };
+    int i = 0;
+}
+
+<div style="padding:32px; max-width:1100px; margin:0 auto;">
+    <div class="text-center mb-5">
+        <div style="display:inline-flex; align-items:center; gap:6px; background:#EEF2FF; color:#4F46E5; font-size:12px; font-weight:700; padding:5px 14px; border-radius:20px; margin-bottom:14px; text-transform:uppercase; letter-spacing:0.5px;">
+            <i class="bi bi-mortarboard"></i> Oferta Académica
+        </div>
+        <h1 style="font-size:30px; font-weight:800; color:#111827; margin-bottom:10px; letter-spacing:-0.5px;">Nuestras Carreras</h1>
+        <p style="font-size:15px; color:#6B7280; max-width:500px; margin:0 auto; line-height:1.6;">
+            Explora las carreras disponibles en UniFidé y encuentra tu camino profesional.
+        </p>
+    </div>
+
+    <div class="d-flex gap-3 align-items-center mb-4 justify-content-center flex-wrap">
+        <div style="position:relative; width:320px;">
+            <i class="bi bi-search" style="position:absolute; left:14px; top:50%; transform:translateY(-50%); color:#9CA3AF; font-size:14px;"></i>
+            <input type="text" class="campo-input campo-input-sin-icono" id="buscarCarrera"
+                   placeholder="Buscar carrera..." style="padding-left:40px; font-size:14px;" />
+        </div>
+        <span style="font-size:13px; color:#6B7280;">
+            <strong style="color:#4F46E5;">@Model.Count(c => c.EstaActiva)</strong> carreras disponibles
+        </span>
+    </div>
+
+    <div class="row g-4" id="gridCarreras">
+        @foreach (var carrera in Model.Where(c => c.EstaActiva))
+        {
+            var color = colores[i % colores.Length];
+            i++;
+            <div class="col-md-6 col-lg-4 carrera-card-item" data-nombre="@carrera.Nombre.ToLower()">
+                <div class="card-base h-100"
+                     style="border-top:4px solid @color; transition:transform 0.2s; cursor:pointer;"
+                     onmouseenter="this.style.transform='translateY(-4px)'"
+                     onmouseleave="this.style.transform='translateY(0)'">
+
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div style="width:48px; height:48px; background:@color; border-radius:12px; display:flex; align-items:center; justify-content:center; color:white; font-size:18px; flex-shrink:0;">
+                            <i class="bi bi-mortarboard-fill"></i>
+                        </div>
+                        <div>
+                            <div style="font-size:12px; font-weight:700; color:@color; font-family:monospace;">@carrera.Codigo</div>
+                            <div style="font-size:15px; font-weight:800; color:#111827; line-height:1.2;">@carrera.Nombre</div>
+                        </div>
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(carrera.Descripcion))
+                    {
+                        <p style="font-size:13px; color:#6B7280; line-height:1.5; margin-bottom:14px; min-height:50px;">
+                            @carrera.Descripcion
+                        </p>
+                    }
+
+                    <div class="d-flex gap-2 mb-3 flex-wrap">
+                        <span style="background:#F3F4F6; color:#374151; font-size:11px; font-weight:600; padding:4px 10px; border-radius:20px; display:flex; align-items:center; gap:4px;">
+                            <i class="bi bi-clock"></i> @carrera.DuracionSemestres semestres
+                        </span>
+                        <span style="background:#F3F4F6; color:#374151; font-size:11px; font-weight:600; padding:4px 10px; border-radius:20px; display:flex; align-items:center; gap:4px;">
+                            <i class="bi bi-award"></i> @carrera.CreditosTotales créditos
+                        </span>
+                    </div>
+
+                    <a asp-controller="Curso" asp-action="Index" asp-route-carreraId="@carrera.Id"
+                       class="btn-opcion-secundario" style="font-size:13px; display:flex; align-items:center; gap:6px;">
+                        <i class="bi bi-journal-text"></i>Ver cursos disponibles
+                    </a>
+                </div>
+            </div>
+        }
+
+        @if (!Model.Any(c => c.EstaActiva))
+        {
+            <div class="col-12 text-center py-5">
+                <i class="bi bi-search" style="font-size:40px; color:#D1D5DB; display:block; margin-bottom:14px;"></i>
+                <p style="font-size:14px; color:#6B7280;">No hay carreras disponibles en este momento.</p>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    document.getElementById('buscarCarrera').addEventListener('input', function () {
+        const t = this.value.toLowerCase();
+        document.querySelectorAll('.carrera-card-item').forEach(c => {
+            c.style.display = (c.dataset.nombre || '').includes(t) ? '' : 'none';
+        });
+    });
+</script>
+}

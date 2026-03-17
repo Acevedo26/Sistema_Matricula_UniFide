@@ -1,0 +1,102 @@
+@* ============================================================
+   Vista: Views/Shared/_LayoutAdmin.cshtml
+   Descripción: Layout compartido para el área de administración.
+                Incluye el sidebar oscuro con navegación por secciones.
+   ============================================================ *@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - UniFidé Admin</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/unifide.css" asp-append-version="true" />
+    @RenderSection("Estilos", required: false)
+</head>
+<body>
+
+<div class="admin-layout" style="min-height:100vh;">
+
+    <!-- ==============================
+         SIDEBAR ADMINISTRATIVO
+         ============================== -->
+    <aside class="admin-sidebar">
+        <div class="admin-sidebar-logo">
+            <a asp-controller="Admin" asp-action="Dashboard" class="logo-box text-decoration-none">
+                <div class="logo-icono"><i class="bi bi-mortarboard-fill text-white"></i></div>
+                <span class="logo-texto">UniFidé</span>
+            </a>
+        </div>
+
+        <div class="admin-nav-seccion">PRINCIPAL</div>
+        <a asp-controller="Admin" asp-action="Dashboard"
+           class="admin-nav-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Admin" ? "activo" : "")">
+            <i class="bi bi-speedometer2"></i> Dashboard
+        </a>
+        <a href="#" class="admin-nav-item">
+            <i class="bi bi-people"></i> Estudiantes
+        </a>
+        <a href="#" class="admin-nav-item">
+            <i class="bi bi-person-badge"></i> Docentes
+        </a>
+        <a asp-controller="Curso" asp-action="Index"
+           class="admin-nav-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Curso" ? "activo" : "")">
+            <i class="bi bi-journal-text"></i> Cursos
+        </a>
+        <a asp-controller="Carrera" asp-action="Index"
+           class="admin-nav-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Carrera" ? "activo" : "")">
+            <i class="bi bi-mortarboard"></i> Carreras
+        </a>
+
+        <div class="admin-nav-seccion">MATRÍCULA</div>
+        <a href="#" class="admin-nav-item">
+            <i class="bi bi-credit-card"></i> Matrículas activas
+        </a>
+        <a href="#" class="admin-nav-item">
+            <i class="bi bi-calendar3"></i> Periodos
+        </a>
+
+        <div class="admin-nav-seccion">REPORTES Y IA</div>
+        <a href="#" class="admin-nav-item">
+            <i class="bi bi-bar-chart-line"></i> Analíticas IA
+        </a>
+
+        <div class="admin-sidebar-footer">
+            <img src="https://ui-avatars.com/api/?name=@Uri.EscapeDataString(User.Identity?.Name ?? "Admin")&background=4F46E5&color=fff&size=34" alt="Admin" />
+            <div>
+                <div class="nombre">@User.Identity?.Name?.Split('@')[0]</div>
+                <div class="rol">Administrador</div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main>
+        @if (TempData["Exito"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show mx-4 mt-3" role="alert">
+                <i class="bi bi-check-circle-fill me-2"></i>@TempData["Exito"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show mx-4 mt-3" role="alert">
+                <i class="bi bi-exclamation-circle-fill me-2"></i>@TempData["Error"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        @RenderBody()
+    </main>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="~/js/unifide.js" asp-append-version="true"></script>
+@RenderSection("Scripts", required: false)
+</body>
+</html>

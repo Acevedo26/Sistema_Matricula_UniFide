@@ -1,0 +1,99 @@
+@* ============================================================
+   Vista: Views/Matricula/Confirmacion.cshtml - Página 8
+   ============================================================ *@
+
+@{
+    ViewData["Title"] = "Matrícula Confirmada";
+    var fechaPago = DateTime.Now.ToString("dd MMM, yyyy - hh:mm tt");
+    var codigoComprobante = $"PAG-{DateTime.Now.Year}-0014891";
+}
+
+<!-- Barra de confeti decorativa -->
+<div class="confeti-barra"></div>
+
+<div class="confirmacion-page">
+    <div class="confirmacion-card">
+
+        <!-- Ícono de éxito -->
+        <div class="confirmacion-icono-wrapper">
+            <i class="bi bi-award" style="color:#4F46E5; font-size:34px;"></i>
+        </div>
+
+        <h2 class="confirmacion-titulo">¡Matrícula confirmada! 🎉</h2>
+        <p class="confirmacion-desc">
+            Tu proceso de inscripción se ha completado exitosamente.<br />
+            Hemos enviado los detalles a tu correo electrónico institucional.
+        </p>
+
+        <!-- Comprobante oficial -->
+        <div class="comprobante">
+            <div class="comprobante-header"></div>
+            <div class="comprobante-body">
+                <div class="comprobante-empresa">COMPROBANTE OFICIAL</div>
+                <div class="comprobante-nombre">UniFidé</div>
+
+                <div class="text-center">
+                    <span class="badge-pagado">PAGADO</span>
+                </div>
+                <div class="comprobante-codigo">@codigoComprobante</div>
+
+                <div class="comprobante-fila">
+                    <span class="comprobante-fila-label">Estudiante</span>
+                    <span class="comprobante-fila-valor">@User.Identity?.Name?.Split('@')[0] M.</span>
+                </div>
+                <div class="comprobante-fila">
+                    <span class="comprobante-fila-label">Período Académico</span>
+                    <span class="comprobante-fila-valor">I Cuatrimestre 2026</span>
+                </div>
+                <div class="comprobante-fila">
+                    <span class="comprobante-fila-label">Fecha de pago</span>
+                    <span class="comprobante-fila-valor">@fechaPago</span>
+                </div>
+                <div class="comprobante-fila">
+                    <span class="comprobante-fila-label">Método</span>
+                    <span class="comprobante-fila-valor">
+                        <i class="bi bi-credit-card me-1"></i>**** 4242
+                    </span>
+                </div>
+
+                <div class="comprobante-total-row">
+                    <span class="comprobante-total-label">Total Pagado</span>
+                    <span class="comprobante-total-valor">₡193,000</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Botones de acción -->
+        <div class="d-flex gap-3 justify-content-center">
+            <a asp-controller="Calendario" asp-action="Index" class="btn-primario" style="width:auto; padding:11px 22px;">
+                <i class="bi bi-calendar3 me-2"></i>Ir a mi horario
+            </a>
+            <button onclick="descargarComprobante()" class="btn-secundario">
+                <i class="bi bi-download me-2"></i>Descargar comprobante
+            </button>
+        </div>
+
+        <p class="mt-4" style="font-size:12px; color:#9CA3AF;">
+            ¿Tienes algún problema con tu matrícula?
+            <a href="#" style="color:#4F46E5; text-decoration:none; font-weight:600;">Contacta a soporte</a>
+        </p>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    // Simula descarga del comprobante
+    function descargarComprobante() {
+        const btn = event.target;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Generando PDF...';
+        btn.disabled = true;
+        setTimeout(() => {
+            btn.innerHTML = '<i class="bi bi-check me-2"></i>¡Listo!';
+            setTimeout(() => {
+                btn.innerHTML = '<i class="bi bi-download me-2"></i>Descargar comprobante';
+                btn.disabled = false;
+            }, 2000);
+        }, 1500);
+    }
+</script>
+}

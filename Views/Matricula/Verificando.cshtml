@@ -1,0 +1,189 @@
+@* ============================================================
+   Vista: Views/Matricula/Verificando.cshtml - Página 5
+   ============================================================ *@
+
+@{
+    ViewData["Title"] = "Verificando Matrícula";
+}
+
+<!-- STEPPER -->
+<div class="stepper">
+    <div class="step-item completado"><div class="step-circulo"><i class="bi bi-check"></i></div><div class="step-label">Selección</div></div>
+    <div class="step-item activo"><div class="step-circulo">2</div><div class="step-label">Validación</div></div>
+    <div class="step-item pendiente"><div class="step-circulo">3</div><div class="step-label">Pago</div></div>
+    <div class="step-item pendiente"><div class="step-circulo">4</div><div class="step-label">Confirmación</div></div>
+</div>
+
+<div class="px-4 pb-5">
+    <!-- Tarjeta de verificación animada -->
+    <div class="verificacion-card">
+        <div class="verificacion-icono">
+            <i class="bi bi-shield-check" style="color:#4F46E5;"></i>
+            <div class="check-badge"><i class="bi bi-check"></i></div>
+        </div>
+        <h3 class="verificacion-titulo">Verificando tu matrícula...</h3>
+        <p class="verificacion-desc">
+            Por favor espera un momento. Estamos validando tus requisitos académicos
+            y administrativos para el ciclo 2026-I.
+        </p>
+
+        <!-- Items de verificación (se animan con JS) -->
+        <div id="verificaciones">
+            <div class="verificacion-item completado" id="v1">
+                <i class="bi bi-check-circle-fill"></i> Prerrequisitos aprobados
+            </div>
+            <div class="verificacion-item completado" id="v2">
+                <i class="bi bi-check-circle-fill"></i> Sin conflictos de horario
+            </div>
+            <div class="verificacion-item completado" id="v3">
+                <i class="bi bi-check-circle-fill"></i> Cupos disponibles
+            </div>
+            <div class="verificacion-item cargando" id="v4">
+                <span>Límite de créditos válido</span>
+                <div class="verificacion-spinner"></div>
+            </div>
+            <div class="verificacion-item cargando" id="v5" style="opacity:0.4;">
+                <span>Beca y descuentos aplicados</span>
+                <span style="font-size:11px; color:#9CA3AF;">Pendiente</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Resumen de matrícula (aparece cuando termina verificación) -->
+    <div id="resumenMatricula" style="display:none;">
+        <div class="card-base mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h3 style="font-size:16px; font-weight:700; margin-bottom:2px;">Resumen de Matrícula</h3>
+                    <span style="font-size:12px; color:#6B7280;">Semestre Académico 2024-I</span>
+                </div>
+                <span style="background:#D1FAE5; color:#065F46; font-size:12px; font-weight:700; padding:4px 12px; border-radius:20px;">
+                    ✓ VALIDACIÓN EXITOSA
+                </span>
+            </div>
+
+            <!-- Botones de acción -->
+            <div class="d-flex gap-3 mb-4">
+                <a asp-controller="Matricula" asp-action="Tradicional" class="btn-secundario">
+                    Modificar selección
+                </a>
+                <a asp-controller="Matricula" asp-action="Pago" class="btn-primario" style="width:auto; padding:11px 24px;">
+                    Confirmar y proceder al pago →
+                </a>
+            </div>
+
+            <!-- Tabla de cursos seleccionados -->
+            <table class="tabla-admin">
+                <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Asignatura</th>
+                        <th>Créditos</th>
+                        <th>Horario</th>
+                        <th>Docente</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td style="font-weight:700;">CS-301</td>
+                        <td>Inteligencia Artificial</td>
+                        <td><span class="creditos-badge" style="font-size:11px;">4</span></td>
+                        <td style="font-size:12px; color:#6B7280;">Lun 08:00-10:00 / Mié 08:00-10:00</td>
+                        <td>Dr. Alan Turing</td>
+                    </tr>
+                    <tr>
+                        <td style="font-weight:700;">CS-305</td>
+                        <td>Bases de Datos II</td>
+                        <td><span class="creditos-badge" style="font-size:11px;">4</span></td>
+                        <td style="font-size:12px; color:#6B7280;">Mar 14:00-16:00 / Jue 14:00-16:00</td>
+                        <td>Ing. Grace Hopper</td>
+                    </tr>
+                    <tr>
+                        <td style="font-weight:700;">MA-202</td>
+                        <td>Estadística Aplicada</td>
+                        <td><span class="creditos-badge" style="font-size:11px;">3</span></td>
+                        <td style="font-size:12px; color:#6B7280;">Vie 09:00-12:00</td>
+                        <td>Lic. Ada Lovelace</td>
+                    </tr>
+                    <tr>
+                        <td style="font-weight:700;">HU-101</td>
+                        <td>Ética Profesional</td>
+                        <td><span class="creditos-badge" style="font-size:11px;">2</span></td>
+                        <td style="font-size:12px; color:#6B7280;">Sáb 10:00-12:00</td>
+                        <td>Dr. John Doe</td>
+                    </tr>
+                    <tr style="font-weight:700; background:#FAFAFA;">
+                        <td colspan="2"><strong>Total Créditos Académicos</strong></td>
+                        <td><span class="creditos-badge" style="font-size:11px; font-weight:800;">13</span></td>
+                        <td colspan="2"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Información y desglose de costos -->
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="card-base">
+                    <div class="d-flex gap-2 mb-2">
+                        <i class="bi bi-info-circle" style="color:#4F46E5; font-size:16px; flex-shrink:0;"></i>
+                        <div style="font-size:12px; color:#374151; line-height:1.5;">
+                            Al confirmar tu matrícula, aceptas el reglamento de estudios vigente.
+                            Tienes hasta el 15 de Marzo para realizar modificaciones sin penalidad.
+                            Los pagos se procesarán a través de la pasarela segura de la universidad.
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card-base">
+                    <div style="font-size:13px; font-weight:800; margin-bottom:12px; text-transform:uppercase; letter-spacing:0.5px; color:#6B7280;">
+                        Desglose de Costos
+                    </div>
+                    <div class="resumen-linea">
+                        <span>Créditos (13 × ₡45,000)</span>
+                        <span>₡585,000</span>
+                    </div>
+                    <div class="resumen-linea">
+                        <span>Matrícula Administrativa</span>
+                        <span>₡120,000</span>
+                    </div>
+                    <div class="resumen-linea">
+                        <span>Seguro Estudiantil</span>
+                        <span>₡25,000</span>
+                    </div>
+                    <div class="resumen-linea" style="color:#10B981;">
+                        <span>♻ Beca Excelencia (10%)</span>
+                        <span>-₡58,500</span>
+                    </div>
+                    <div class="resumen-linea total">
+                        <span>Total a Pagar</span>
+                        <span class="valor-total">₡193,000</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    // Simula el proceso de verificación secuencial
+    setTimeout(() => {
+        document.getElementById('v4').className = 'verificacion-item completado';
+        document.getElementById('v4').innerHTML = '<i class="bi bi-check-circle-fill"></i> Límite de créditos válido';
+    }, 1500);
+
+    setTimeout(() => {
+        document.getElementById('v5').style.opacity = '1';
+        document.getElementById('v5').className = 'verificacion-item completado';
+        document.getElementById('v5').innerHTML = '<i class="bi bi-check-circle-fill"></i> Beca y descuentos aplicados';
+    }, 2800);
+
+    // Mostrar resumen tras verificación completada
+    setTimeout(() => {
+        document.getElementById('resumenMatricula').style.display = 'block';
+        document.getElementById('resumenMatricula').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 3500);
+</script>
+}

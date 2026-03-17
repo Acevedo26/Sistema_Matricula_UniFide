@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - UniFidé</title>
+    <!-- Bootstrap 5 para el grid y componentes base -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <!-- CSS personalizado del sistema -->
+    <link rel="stylesheet" href="~/css/unifide.css" asp-append-version="true" />
+    @RenderSection("Estilos", required: false)
+</head>
+<body>
+
+    <!-- ===================================================
+         NAVBAR SUPERIOR - Común a todas las páginas autenticadas
+         Idéntico al prototipo: logo, menú, perfil usuario
+         =================================================== -->
+    @if (User.Identity?.IsAuthenticated == true && !ViewData.ContainsKey("OcultarNav"))
+    {
+        <nav class="unifide-navbar">
+            <div class="unifide-navbar-brand">
+                <div class="unifide-logo-icon">
+                    <i class="bi bi-mortarboard-fill"></i>
+                </div>
+                <span class="unifide-logo-text">UniFidé</span>
+            </div>
+
+            <ul class="unifide-navbar-menu">
+                <li>
+                    <a asp-controller="Inicio" asp-action="Index"
+                       class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Inicio" ? "active" : "")">
+                        Inicio
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="">Mi Historial</a>
+                </li>
+                <li>
+                    <a href="#" class="">Pagos</a>
+                </li>
+                <li>
+                    <a href="#" class="">Ayuda</a>
+                </li>
+            </ul>
+
+            <div class="unifide-navbar-user">
+                <div class="unifide-user-info">
+                    <span class="unifide-user-name">@User.Identity.Name?.Split('@')[0]</span>
+                    <span class="unifide-user-role">
+                        @(User.IsInRole("Administrador") ? "Administradora" :
+                          User.IsInRole("Docente") ? "Docente" : "Ingeniería de Software")
+                    </span>
+                </div>
+                <div class="unifide-user-avatar">
+                    <img src="https://ui-avatars.com/api/?name=@Uri.EscapeDataString(User.Identity.Name ?? "U")&background=4F46E5&color=fff&size=40"
+                         alt="Foto de perfil" />
+                </div>
+                <!-- Dropdown de cierre de sesión -->
+                <div class="dropdown">
+                    <button class="btn btn-link text-dark p-0 ms-1" data-bs-toggle="dropdown">
+                        <i class="bi bi-chevron-down small"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li>
+                            <form asp-controller="Cuenta" asp-action="Logout" method="post">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="dropdown-item">
+                                    <i class="bi bi-box-arrow-right me-2"></i>Cerrar Sesión
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    }
+
+    <!-- Contenedor principal del contenido -->
+    <main class="@(User.Identity?.IsAuthenticated == true && !ViewData.ContainsKey("OcultarNav") ? "unifide-main-content" : "")">
+
+        <!-- Mensajes de alerta globales (TempData) -->
+        @if (TempData["Exito"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show mx-3 mt-3" role="alert">
+                <i class="bi bi-check-circle-fill me-2"></i>@TempData["Exito"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show mx-3 mt-3" role="alert">
+                <i class="bi bi-exclamation-circle-fill me-2"></i>@TempData["Error"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        @RenderBody()
+    </main>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/unifide.js" asp-append-version="true"></script>
+    @RenderSection("Scripts", required: false)
+</body>
+</html>
