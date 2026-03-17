@@ -2,7 +2,6 @@
 // Archivo: Models/Carrera.cs
 // Descripción: Entidad que representa una carrera universitaria.
 //              Incluye relaciones con cursos y estudiantes.
-// Principio SOLID: S - Una clase, una responsabilidad (datos de carrera)
 // ============================================================
 
 using System.ComponentModel.DataAnnotations;

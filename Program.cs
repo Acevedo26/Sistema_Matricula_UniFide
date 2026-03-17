@@ -2,9 +2,8 @@
 // Archivo: Program.cs
 // Descripción: Punto de entrada del sistema UniFidé.
 //              Configura los servicios, la base de datos,
-//              la autenticación y el middleware de la aplicación.
+//              la autenticación.
 // Autor: Jose Andres Acevedo Fallas
-// Principio SOLID aplicado: D - Inversión de dependencias (inyección)
 // ============================================================
 
 using Microsoft.AspNetCore.Identity;
@@ -60,7 +59,7 @@ builder.Services.ConfigureApplicationCookie(opciones =>
 });
 
 // -------------------------------------------------------
-// Registro de repositorios (Principio D - Inversión de dependencias)
+// Registro de repositorios
 // Se registran las interfaces y sus implementaciones concretas
 // -------------------------------------------------------
 builder.Services.AddScoped<ICarreraRepositorio, CarreraRepositorio>();

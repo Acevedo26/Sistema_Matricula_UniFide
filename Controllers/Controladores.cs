@@ -2,7 +2,6 @@
 // Archivo: Controllers/CarreraController.cs
 // Descripción: CRUD completo de carreras universitarias.
 //              Solo accesible para administradores.
-// Principio SOLID: S - Solo gestiona carreras, D - usa ICarreraServicio
 // ============================================================
 
 using Microsoft.AspNetCore.Authorization;
@@ -169,6 +168,54 @@ namespace ProyectoFinal_AcevedoJoseAndres.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        // GET: /Carrera/Eliminar/{id} - Confirmación de eliminación
+        [HttpGet]
+        public async Task<IActionResult> Eliminar(int id)
+        {
+            try
+            {
+                var carrera = await _servicio.ObtenerPorIdAsync(id);
+                return View(MapearAViewModel(carrera));
+            }
+            catch (CarreraNoEncontradaException)
+            {
+                TempData["Error"] = "La carrera no fue encontrada.";
+                return RedirectToAction(nameof(Index));
+            }
+        }
+
+        // POST: /Carrera/Eliminar/{id}
+        [HttpPost, ActionName("Eliminar")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> EliminarConfirmado(int id)
+        {
+            try
+            {
+                await _servicio.EliminarAsync(id);
+                TempData["Exito"] = "Carrera eliminada exitosamente.";
+                return RedirectToAction(nameof(Index));
+            }
+            catch (CarreraNoEncontradaException)
+            {
+                TempData["Error"] = "La carrera no fue encontrada.";
+            }
+            catch (CarreraConEstudiantesActivosException ex)
+            {
+                TempData["Error"] = ex.Message;
+            }
+            catch (InvalidOperationException ex)
+            {
+                TempData["Error"] = ex.Message;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al eliminar carrera {Id}", id);
+                TempData["Error"] = "Ocurrió un error inesperado al intentar eliminar la carrera.";
+            }
+
+            return RedirectToAction(nameof(Index));
+        }
+
         // GET: /Carrera/Detalle/{id}
         [HttpGet]
         [AllowAnonymous]
@@ -187,7 +234,7 @@ namespace ProyectoFinal_AcevedoJoseAndres.Controllers
         }
 
         // -------------------------------------------------------
-        // Métodos privados de mapeo (Principio S - separar lógica)
+        // Métodos privados de mapeo
         // -------------------------------------------------------
 
         private static Carrera MapearDesdeViewModel(CarreraViewModel vm) => new()
@@ -456,6 +503,58 @@ namespace ProyectoFinal_AcevedoJoseAndres.Controllers
                 TempData["Error"] = "El curso no fue encontrado.";
                 return RedirectToAction(nameof(Index));
             }
+        }
+        // GET: /Curso/Eliminar/{id}
+        [HttpGet]
+        public async Task<IActionResult> Eliminar(int id)
+        {
+            try
+            {
+                var curso = await _servicio.ObtenerPorIdAsync(id);
+                return View(new CursoViewModel
+                {
+                    Id = curso.Id,
+                    Codigo = curso.Codigo,
+                    Nombre = curso.Nombre,
+                    Descripcion = curso.Descripcion,
+                    Creditos = curso.Creditos,
+                    CarreraId = curso.CarreraId,
+                    EstaActivo = curso.EstaActivo
+                });
+            }
+            catch (CursoNoEncontradoException)
+            {
+                TempData["Error"] = "El curso no fue encontrado.";
+                return RedirectToAction(nameof(Index));
+            }
+        }
+
+        // POST: /Curso/Eliminar/{id}
+        [HttpPost, ActionName("Eliminar")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> EliminarConfirmado(int id)
+        {
+            try
+            {
+                await _servicio.EliminarAsync(id);
+                TempData["Exito"] = "Curso eliminado exitosamente.";
+                return RedirectToAction(nameof(Index));
+            }
+            catch (CursoNoEncontradoException)
+            {
+                TempData["Error"] = "El curso no fue encontrado.";
+            }
+            catch (InvalidOperationException ex)
+            {
+                TempData["Error"] = ex.Message;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al eliminar curso {Id}", id);
+                TempData["Error"] = "Ocurrió un error inesperado al intentar eliminar el curso.";
+            }
+
+            return RedirectToAction(nameof(Index));
         }
     }
 

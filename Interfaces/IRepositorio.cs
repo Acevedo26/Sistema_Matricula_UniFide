@@ -1,8 +1,6 @@
 // ============================================================
 // Archivo: Interfaces/IRepositorio.cs
 // Descripción: Interfaz base genérica para operaciones CRUD.
-//              Principio SOLID: I - Segregación de interfaces
-//                              D - Inversión de dependencias
 // ============================================================
 
 namespace ProyectoFinal_AcevedoJoseAndres.Interfaces

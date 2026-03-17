@@ -2,7 +2,6 @@
 // Archivo: Models/Curso.cs
 // Descripción: Entidad que representa un curso universitario.
 //              Incluye información académica, horarios y prerequisitos.
-// Principio SOLID: S - Responsabilidad única (datos del curso)
 // ============================================================
 
 using System.ComponentModel.DataAnnotations;

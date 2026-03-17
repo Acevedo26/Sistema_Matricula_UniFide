@@ -69,13 +69,29 @@
         </a>
 
         <!-- Usuario admin al pie -->
-        <div class="admin-sidebar-footer">
-            <img src="https://ui-avatars.com/api/?name=Ana+Rodriguez&background=4F46E5&color=fff&size=34" alt="Admin" />
-            <div>
-                <div class="nombre">Ana Rodríguez</div>
-                <div class="rol">Administradora</div>
+            <div class="admin-sidebar-footer" style="flex-direction:column; align-items:stretch; gap:10px;">
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <img src="https://ui-avatars.com/api/?name=Ana+Rodriguez&background=4F46E5&color=fff&size=34" alt="Admin" />
+                    <div>
+                        <div class="nombre">Ana Rodríguez</div>
+                        <div class="rol">Administradora</div>
+                    </div>
+                </div>
+                <form asp-controller="Cuenta" asp-action="Logout" method="post">
+                    @Html.AntiForgeryToken()
+                    <button type="submit"
+                            style="width:100%; padding:9px 14px; background:rgba(239,68,68,0.15);
+                        color:#FCA5A5; border:1px solid rgba(239,68,68,0.3);
+                        border-radius:8px; font-size:13px; font-weight:600;
+                        font-family:inherit; cursor:pointer; display:flex;
+                        align-items:center; justify-content:center; gap:8px;
+                        transition:all 0.2s;"
+                            onmouseover="this.style.background='rgba(239,68,68,0.3)'"
+                            onmouseout="this.style.background='rgba(239,68,68,0.15)'">
+                        <i class="bi bi-box-arrow-left"></i> Cerrar sesión
+                    </button>
+                </form>
             </div>
-        </div>
     </aside>
 
     <!-- ==============================
@@ -124,7 +140,7 @@
                     <span class="kpi-variacion"><i class="bi bi-arrow-up-short"></i>+@Model.VariacionIngresos%</span>
                 </div>
                 <div style="font-size:12px; color:#6B7280; margin-bottom:4px;">Ingresos Totales</div>
-                <div class="kpi-valor">₡@(Model.IngresosTotal / 1_000_000m).ToString("F1")M</div>
+                    <div class="kpi-valor">₡@Model.IngresosTotal.ToString("N0")</div>
             </div>
             <div class="kpi-card">
                 <div class="kpi-header">
@@ -152,7 +168,7 @@
                     </select>
                 </div>
 
-                <!-- Gráfico SVG representativo del prototipo -->
+                <!-- Gráfico SVG representativo  -->
                 <svg viewBox="0 0 600 180" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:auto;">
                     <!-- Área sombreada (proyectado) -->
                     <defs>

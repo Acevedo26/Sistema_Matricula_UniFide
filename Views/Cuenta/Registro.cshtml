@@ -146,10 +146,38 @@
                             </button>
                         </div>
                         <span asp-validation-for="ConfirmacionContrasena" style="color:#EF4444; font-size:11px;"></span>
-                    </div>
+                            <div id="requisitosContrasena" style="margin-top:10px; padding:12px 14px;
+                                background:#F9FAFB; border:1px solid #E5E7EB; border-radius:8px; display:none;">
+                                <div style="font-size:11px; font-weight:700; color:#6B7280; text-transform:uppercase;
+                                    letter-spacing:0.5px; margin-bottom:8px;">
+                                    Requisitos de contraseña
+                                </div>
+                                <div id="req-longitud" class="req-item">
+                                    <i class="bi bi-x-circle-fill"></i>
+                                    <span>Mínimo 8 caracteres</span>
+                                </div>
+                                <div id="req-mayuscula" class="req-item">
+                                    <i class="bi bi-x-circle-fill"></i>
+                                    <span>Al menos una letra mayúscula (A-Z)</span>
+                                </div>
+                                <div id="req-minuscula" class="req-item">
+                                    <i class="bi bi-x-circle-fill"></i>
+                                    <span>Al menos una letra minúscula (a-z)</span>
+                                </div>
+                                <div id="req-numero" class="req-item">
+                                    <i class="bi bi-x-circle-fill"></i>
+                                    <span>Al menos un número (0-9)</span>
+                                </div>
+                                <div id="req-especial" class="req-item">
+                                    <i class="bi bi-x-circle-fill"></i>
+                                    <span>Al menos un carácter especial (!@@#$...)</span>
+                                </div>
+                            </div>
+                        </div>
                 </div>
 
             </div>
+
 
             <button type="submit" class="btn-primario mt-3" id="btnRegistrar">
                 Crear mi cuenta
@@ -178,11 +206,52 @@
         i.className = c.type === 'password' ? 'bi bi-eye' : 'bi bi-eye-slash';
     }
 
-    document.querySelector('form').addEventListener('submit', function() {
+        document.getElementById('btnRegistrar').disabled = false;
+        document.querySelector('form').addEventListener('submit', function(e) {
+        const form = this;
         const btn = document.getElementById('btnRegistrar');
+
+        if (!form.checkValidity()) return;
         btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Creando cuenta...';
         btn.disabled = true;
-    });
+        setTimeout(function() {
+        btn.disabled = false;
+        btn.innerHTML = 'Crear mi cuenta <i class="bi bi-arrow-right ms-1"></i>';
+        }, 8000);
+        });
+        // Requisitos de contraseña en tiempo real
+        const campoPwd = document.getElementById('campoPwd1');
+        const cajaRequisitos = document.getElementById('requisitosContrasena');
+
+        campoPwd.addEventListener('focus', function () {
+        cajaRequisitos.style.display = 'block';
+        });
+
+        campoPwd.addEventListener('blur', function () {
+        if (this.value === '') cajaRequisitos.style.display = 'none';
+        });
+
+        campoPwd.addEventListener('input', function () {
+        const val = this.value;
+
+        function verificar(idReq, cumple) {
+        const el = document.getElementById(idReq);
+        const icono = el.querySelector('i');
+        if (cumple) {
+        el.classList.add('cumplido');
+        icono.className = 'bi bi-check-circle-fill';
+        } else {
+        el.classList.remove('cumplido');
+        icono.className = 'bi bi-x-circle-fill';
+        }
+        }
+
+        verificar('req-longitud',  val.length >= 8);
+        verificar('req-mayuscula', /[A-Z]/.test(val));
+        verificar('req-minuscula', /[a-z]/.test(val));
+        verificar('req-numero',    /[0-9]/.test(val));
+        verificar('req-especial',  /[!@@#$%^&*()\-_=+\[\]{};':",.<>/?\\]/.test(val));
+        });
 </script>
 </body>
 </html>

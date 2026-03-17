@@ -2,7 +2,6 @@
 // Archivo: Data/ApplicationDbContext.cs
 // Descripción: Contexto principal de Entity Framework Core.
 //              Define las tablas de la base de datos y sus relaciones.
-// Principio SOLID: S - Responsabilidad única (solo configuración de BD)
 // ============================================================
 
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;

@@ -2,7 +2,6 @@
 // Archivo: Interfaces/InterfacesEspecificas.cs
 // Descripción: Interfaces específicas para cada repositorio del sistema.
 //              Extienden la interfaz base con operaciones particulares.
-// Principio SOLID: I - Cada interfaz tiene métodos específicos de su dominio
 // ============================================================
 
 using ProyectoFinal_AcevedoJoseAndres.Models;
@@ -17,7 +16,7 @@ namespace ProyectoFinal_AcevedoJoseAndres.Interfaces
     /// </summary>
     public interface ICarreraRepositorio : IRepositorio<Carrera>
     {
-        /// <summary>Obtiene todas las carreras activas disponibles.</summary>
+        ///<summary>Obtiene todas las carreras activas disponibles.</summary>
         Task<IEnumerable<Carrera>> ObtenerCarrerasActivasAsync();
 
         /// <summary>Busca una carrera por su código único.</summary>
@@ -34,6 +33,9 @@ namespace ProyectoFinal_AcevedoJoseAndres.Interfaces
 
         /// <summary>Cuenta el total de estudiantes activos por carrera.</summary>
         Task<int> ContarEstudiantesActivosAsync(int carreraId);
+
+        /// <summary>Elimina una carrera solo si no tiene datos dependientes.</summary>
+        Task EliminarAsync(int id);
     }
 
     // -------------------------------------------------------
@@ -61,6 +63,9 @@ namespace ProyectoFinal_AcevedoJoseAndres.Interfaces
 
         /// <summary>Obtiene los prerequisitos de un curso.</summary>
         Task<IEnumerable<Prerequisito>> ObtenerPrerequisitosAsync(int cursoId);
+
+        /// <summary>Elimina un curso solo si no tiene matrículas activas.</summary>
+        Task EliminarAsync(int id);
     }
 
     // -------------------------------------------------------
@@ -143,6 +148,7 @@ namespace ProyectoFinal_AcevedoJoseAndres.Interfaces
         Task<Carrera> ActualizarAsync(Carrera carrera);
         Task CambiarEstadoAsync(int id, bool nuevoEstado, string usuarioActualiza);
         Task<bool> ValidarCodigoUnicoAsync(string codigo, int? exceptoId = null);
+        Task EliminarAsync(int id);
     }
 
     /// <summary>
@@ -157,6 +163,7 @@ namespace ProyectoFinal_AcevedoJoseAndres.Interfaces
         Task<Curso> ActualizarAsync(Curso curso);
         Task<bool> ValidarCodigoUnicoAsync(string codigo, int? exceptoId = null);
         Task<bool> EstudiantePuedeMatricularAsync(int cursoId, int estudianteId);
+        Task EliminarAsync(int id);
     }
 
     /// <summary>

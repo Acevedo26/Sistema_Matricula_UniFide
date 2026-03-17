@@ -1,7 +1,6 @@
 // ============================================================
 // Archivo: Models/Estudiante.cs
 // Descripción: Perfil académico del estudiante con historial y progreso.
-// Principio SOLID: S - Responsabilidad única
 // ============================================================
 
 using System.ComponentModel.DataAnnotations;

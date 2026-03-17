@@ -3,7 +3,6 @@
 // Descripción: Implementaciones de los repositorios del sistema.
 //              Siguen el patrón Repository para separar el acceso
 //              a datos de la lógica de negocio.
-// Principio SOLID: D - Implementan interfaces, dependen de abstracciones
 // ============================================================
 
 using Microsoft.EntityFrameworkCore;

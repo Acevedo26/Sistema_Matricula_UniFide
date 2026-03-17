@@ -2,11 +2,10 @@
 // Archivo: Services/Servicios.cs
 // Descripción: Implementación de la capa de servicios de negocio.
 //              Contiene la lógica de reglas del dominio del sistema.
-// Principio SOLID: S - Cada servicio tiene una responsabilidad
-//                  O - Abierto para extensión, cerrado para modificación
-//                  D - Depende de interfaces (repositorios)
 // ============================================================
 
+using Microsoft.EntityFrameworkCore;
+using ProyectoFinal_AcevedoJoseAndres.Data;
 using ProyectoFinal_AcevedoJoseAndres.Exceptions;
 using ProyectoFinal_AcevedoJoseAndres.Interfaces;
 using ProyectoFinal_AcevedoJoseAndres.Models;
@@ -130,6 +129,29 @@ namespace ProyectoFinal_AcevedoJoseAndres.Services
         {
             return !await _repositorio.ExisteCodigoAsync(codigo, exceptoId);
         }
+
+        /// <inheritdoc/>
+        public async Task EliminarAsync(int id)
+        {
+            // Verificar que la carrera exista
+            var carrera = await _repositorio.ObtenerPorIdAsync(id);
+            if (carrera == null)
+                throw new CarreraNoEncontradaException(id);
+
+            // Protección: no eliminar si tiene estudiantes activos
+            var cantidadEstudiantes = await _repositorio.ContarEstudiantesActivosAsync(id);
+            if (cantidadEstudiantes > 0)
+                throw new CarreraConEstudiantesActivosException(id, cantidadEstudiantes);
+
+            // Protección: no eliminar si tiene cursos asociados
+            if (carrera.Cursos != null && carrera.Cursos.Any())
+                throw new InvalidOperationException(
+                    $"No se puede eliminar la carrera '{carrera.Nombre}' porque tiene {carrera.Cursos.Count} curso(s) asociado(s). " +
+                    "Elimina primero los cursos o usa la opción de desactivar.");
+
+            _logger.LogInformation("Eliminando carrera ID {Id} - {Nombre}", id, carrera.Nombre);
+            await _repositorio.EliminarAsync(id);
+        }
     }
 
     // -------------------------------------------------------
@@ -143,11 +165,13 @@ namespace ProyectoFinal_AcevedoJoseAndres.Services
     {
         private readonly ICursoRepositorio _repositorio;
         private readonly ILogger<CursoServicio> _logger;
+        private readonly ApplicationDbContext _contexto;
 
-        public CursoServicio(ICursoRepositorio repositorio, ILogger<CursoServicio> logger)
+        public CursoServicio(ICursoRepositorio repositorio, ILogger<CursoServicio> logger, ApplicationDbContext contexto)
         {
             _repositorio = repositorio;
             _logger = logger;
+            _contexto = contexto;
         }
 
         /// <inheritdoc/>
@@ -220,6 +244,27 @@ namespace ProyectoFinal_AcevedoJoseAndres.Services
         public async Task<bool> EstudiantePuedeMatricularAsync(int cursoId, int estudianteId)
         {
             return await _repositorio.EstudianteCumplePrerequisitosAsync(cursoId, estudianteId);
+        }
+
+        /// <inheritdoc/>
+        public async Task EliminarAsync(int id)
+        {
+            // Verificar que el curso exista
+            var curso = await _repositorio.ObtenerPorIdAsync(id);
+            if (curso == null)
+                throw new CursoNoEncontradoException(id);
+
+            // Protección: no eliminar si tiene matrículas activas
+            var tieneMatriculas = await _contexto.MatriculasCursos
+                .AnyAsync(mc => mc.SeccionCurso!.CursoId == id &&
+                                mc.Estado == EstadoMatriculaCurso.Matriculado);
+
+            if (tieneMatriculas)
+                throw new InvalidOperationException(
+                    $"No se puede eliminar el curso '{curso.Nombre}' porque tiene estudiantes matriculados actualmente.");
+
+            _logger.LogInformation("Eliminando curso ID {Id} - {Nombre}", id, curso.Nombre);
+            await _repositorio.EliminarAsync(id);
         }
     }
 

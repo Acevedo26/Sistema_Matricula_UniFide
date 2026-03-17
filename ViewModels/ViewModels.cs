@@ -2,7 +2,6 @@
 // Archivo: ViewModels/ViewModels.cs
 // Descripción: Modelos de vista (ViewModel) para transferir datos
 //              entre controladores y vistas Razor del sistema.
-// Principio SOLID: S - Cada ViewModel tiene un propósito específico
 // ============================================================
 
 using System.ComponentModel.DataAnnotations;

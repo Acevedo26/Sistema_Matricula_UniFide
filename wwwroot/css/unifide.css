@@ -1,7 +1,6 @@
 /* ============================================================
    Archivo: wwwroot/css/unifide.css
    Descripción: Estilos principales del sistema UniFidé.
-                Diseño basado en el prototipo de las 10 páginas.
    Paleta: Índigo #4F46E5, Violeta #7C3AED, Blanco, Gris claro
    ============================================================ */
 
@@ -2883,4 +2882,29 @@ body {
     .matricula-opciones-grid { grid-template-columns: 1fr; }
     .calendario-page { grid-template-columns: 1fr; }
     .ia-page { grid-template-columns: 1fr; }
+}
+
+/* Requisitos de contraseña */
+.req-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    color: #9CA3AF;
+    padding: 3px 0;
+    transition: color 0.2s;
+}
+
+.req-item i {
+    font-size: 13px;
+    color: #D1D5DB;
+    transition: color 0.2s;
+}
+
+.req-item.cumplido {
+    color: #10B981;
+}
+
+.req-item.cumplido i {
+    color: #10B981;
 }

@@ -2,8 +2,6 @@
 // Archivo: Controllers/CuentaController.cs
 // Descripción: Controlador que gestiona autenticación de usuarios:
 //              inicio de sesión, registro y cierre de sesión.
-// Principio SOLID: S - Solo maneja autenticación
-//                  D - Depende de UserManager e interfaces
 // ============================================================
 
 using Microsoft.AspNetCore.Authorization;
@@ -23,7 +21,7 @@ namespace ProyectoFinal_AcevedoJoseAndres.Controllers
     [AllowAnonymous]
     public class CuentaController : Controller
     {
-        // Servicios de Identity inyectados (Principio D)
+        // Servicios de Identity inyectados
         private readonly UserManager<ApplicationUser> _gestorUsuarios;
         private readonly SignInManager<ApplicationUser> _gestorSesion;
         private readonly RoleManager<IdentityRole> _gestorRoles;

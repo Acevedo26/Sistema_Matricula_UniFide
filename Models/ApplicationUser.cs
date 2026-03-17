@@ -2,7 +2,6 @@
 // Archivo: Models/ApplicationUser.cs
 // Descripción: Extensión del usuario de Identity con datos
 //              específicos del sistema de matrícula universitaria.
-// Principio SOLID: S - Responsabilidad única (solo datos de usuario)
 // ============================================================
 
 using Microsoft.AspNetCore.Identity;

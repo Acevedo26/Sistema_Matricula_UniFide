@@ -68,6 +68,10 @@
                         <td style="text-align:center;">
                             <a asp-controller="Curso" asp-action="Editar" asp-route-id="@c.Id"
                                class="btn-accion editar" title="Editar"><i class="bi bi-pencil"></i></a>
+                            <a asp-controller="Curso" asp-action="Eliminar" asp-route-id="@c.Id"
+                                   class="btn-accion eliminar" title="Eliminar" style="margin-left:8px;">
+                                <i class="bi bi-trash"></i>
+                            </a>                                      
                         </td>
                     </tr>
                 }
