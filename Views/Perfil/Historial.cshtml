@@ -1,0 +1,133 @@
+@* Views/Perfil/Historial.cshtml — Historial de matrículas del estudiante *@
+@model IEnumerable<ProyectoFinal_AcevedoJoseAndres.Models.Matricula>
+@{
+    ViewData["Title"] = "Mi Historial";
+}
+
+<div class="dashboard-page pb-5">
+
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <div>
+            <h1 style="font-size:22px; font-weight:800; margin-bottom:4px;">Mi Historial Académico</h1>
+            <p style="font-size:13px; color:#6B7280; margin:0;">Registro de todas tus matrículas</p>
+        </div>
+        <a asp-controller="Inicio" asp-action="Index" class="btn-secundario" style="text-decoration:none;">
+            ← Volver al Dashboard
+        </a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="card-base text-center py-5" style="color:#9CA3AF;">
+            <i class="bi bi-journal-x" style="font-size:48px; display:block; margin-bottom:16px;"></i>
+            <p style="font-size:15px; font-weight:600; margin-bottom:8px;">Sin historial de matrículas</p>
+            <p style="font-size:13px; margin-bottom:20px;">Aún no has realizado ninguna matrícula en el sistema.</p>
+            <a asp-controller="Matricula" asp-action="Index"
+               class="btn-primario" style="width:auto; padding:10px 24px; text-decoration:none;">
+                Ir a matricularme
+            </a>
+        </div>
+    }
+    else
+    {
+        @foreach (var matricula in Model)
+        {
+            var colorEstado = matricula.Estado == ProyectoFinal_AcevedoJoseAndres.Models.EstadoMatricula.Confirmada
+                ? "#D1FAE5" : matricula.Estado == ProyectoFinal_AcevedoJoseAndres.Models.EstadoMatricula.EnProceso
+                ? "#EEF2FF" : "#FEE2E2";
+            var textoEstado = matricula.Estado == ProyectoFinal_AcevedoJoseAndres.Models.EstadoMatricula.Confirmada
+                ? "#065F46" : matricula.Estado == ProyectoFinal_AcevedoJoseAndres.Models.EstadoMatricula.EnProceso
+                ? "#4F46E5" : "#991B1B";
+
+            <div class="card-base mb-4">
+                <!-- Encabezado de la matrícula -->
+                <div class="d-flex justify-content-between align-items-start mb-3 pb-3"
+                     style="border-bottom:1px solid #F3F4F6;">
+                    <div>
+                        <div style="font-size:11px; color:#6B7280; font-weight:600; text-transform:uppercase; margin-bottom:4px;">
+                            @(matricula.PeriodoAcademico?.Nombre ?? "Periodo no disponible")
+                        </div>
+                        <div style="font-size:16px; font-weight:800; color:#111827;">
+                            @matricula.CodigoMatricula
+                        </div>
+                        <div style="font-size:12px; color:#6B7280; margin-top:2px;">
+                            Matriculado el @matricula.FechaMatricula.ToString("dd/MM/yyyy")
+                            @if (matricula.FechaPago.HasValue)
+                            {
+                                <span> · Pagado el @matricula.FechaPago.Value.ToString("dd/MM/yyyy")</span>
+                            }
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center gap-3">
+                        <span style="background:@colorEstado; color:@textoEstado;
+                                     padding:4px 12px; border-radius:20px; font-size:12px; font-weight:700;">
+                            @matricula.Estado
+                        </span>
+                        <div style="text-align:right;">
+                            <div style="font-size:11px; color:#6B7280;">Total pagado</div>
+                            <div style="font-size:18px; font-weight:800; color:#4F46E5;">
+                                ₡@matricula.TotalAPagar.ToString("N0")
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cursos de la matrícula -->
+                @if (matricula.CursosMatriculados.Any())
+                {
+                    <div style="font-size:12px; font-weight:700; color:#6B7280; text-transform:uppercase;
+                                letter-spacing:0.5px; margin-bottom:10px;">
+                        @matricula.CursosMatriculados.Count curso(s) matriculado(s) ·
+                        @matricula.TotalCreditos crédito(s)
+                    </div>
+                    <div style="display:grid; gap:8px;">
+                        @foreach (var mc in matricula.CursosMatriculados)
+                        {
+                            var curso = mc.SeccionCurso?.Curso;
+                            var colorCurso = mc.Estado == ProyectoFinal_AcevedoJoseAndres.Models.EstadoMatriculaCurso.Aprobado
+                                ? "#D1FAE5" : mc.Estado == ProyectoFinal_AcevedoJoseAndres.Models.EstadoMatriculaCurso.Reprobado
+                                ? "#FEE2E2" : "#F3F4F6";
+                            var textoCurso = mc.Estado == ProyectoFinal_AcevedoJoseAndres.Models.EstadoMatriculaCurso.Aprobado
+                                ? "#065F46" : mc.Estado == ProyectoFinal_AcevedoJoseAndres.Models.EstadoMatriculaCurso.Reprobado
+                                ? "#991B1B" : "#374151";
+
+                            <div style="display:flex; align-items:center; justify-content:space-between;
+                                        background:#F9FAFB; border-radius:8px; padding:10px 14px;">
+                                <div>
+                                    <span style="font-size:11px; font-weight:700; color:#6B7280; margin-right:8px;">
+                                        @(curso?.Codigo ?? "—")
+                                    </span>
+                                    <span style="font-size:13px; font-weight:600; color:#111827;">
+                                        @(curso?.Nombre ?? "Curso no disponible")
+                                    </span>
+                                    @if (mc.SeccionCurso != null)
+                                    {
+                                        <span style="font-size:11px; color:#9CA3AF; margin-left:8px;">
+                                            Secc. @mc.SeccionCurso.NumeroSeccion
+                                        </span>
+                                    }
+                                </div>
+                                <div class="d-flex align-items-center gap-3">
+                                    @if (mc.NotaFinal.HasValue)
+                                    {
+                                        <span style="font-size:14px; font-weight:800; color:#4F46E5;">
+                                            @mc.NotaFinal.Value.ToString("F1")
+                                        </span>
+                                    }
+                                    <span style="background:@colorCurso; color:@textoCurso;
+                                                 padding:2px 10px; border-radius:20px; font-size:11px; font-weight:600;">
+                                        @mc.Estado
+                                    </span>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <p style="font-size:13px; color:#9CA3AF; margin:0;">Sin cursos registrados en esta matrícula.</p>
+                }
+            </div>
+        }
+    }
+</div>

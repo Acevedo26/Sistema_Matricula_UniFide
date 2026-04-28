@@ -1,0 +1,135 @@
+@model ProyectoFinal_AcevedoJoseAndres.Controllers.PerfilViewModel
+@{
+    ViewData["Title"] = "Mi Perfil";
+    Layout = "_Layout";
+}
+
+<div class="container">
+    <h2>Mi Perfil</h2>
+    
+    @if (TempData["Exito"] != null)
+    {
+        <div class="alert alert-success">@TempData["Exito"]</div>
+    }
+    
+    <div class="perfil-card">
+        <div class="perfil-header">
+            <i class="bi bi-person-circle"></i>
+            <h3>@Model.NombreCompleto</h3>
+        </div>
+        
+        <div class="perfil-info">
+            <div class="info-row">
+                <label>Correo:</label>
+                <span>@Model.Correo</span>
+            </div>
+            <div class="info-row">
+                <label>Teléfono:</label>
+                <span>@Model.Telefono</span>
+            </div>
+            <div class="info-row">
+                <label>Dirección:</label>
+                <span>@Model.Direccion</span>
+            </div>
+        </div>
+        
+        <hr />
+        
+        <h4>Información Académica</h4>
+        
+        <div class="perfil-info">
+            <div class="info-row">
+                <label>Carné:</label>
+                <span>@Model.Carne</span>
+            </div>
+            <div class="info-row">
+                <label>Carrera:</label>
+                <span>@Model.Carrera</span>
+            </div>
+            <div class="info-row">
+                <label>Semestre:</label>
+                <span>@Model.SemestreActual</span>
+            </div>
+            <div class="info-row">
+                <label>Promedio:</label>
+                <span>@Model.Promedio.ToString("F2")</span>
+            </div>
+            <div class="info-row">
+                <label>Créditos Aprobados:</label>
+                <span>@Model.CreditosAprobados</span>
+            </div>
+            <div class="info-row">
+                <label>Fecha de Ingreso:</label>
+                <span>@Model.FechaIngreso.ToString("dd/MM/yyyy")</span>
+            </div>
+            <div class="info-row">
+                <label>Estado:</label>
+                <span>@Model.EstadoAcademico</span>
+            </div>
+        </div>
+        
+        <div class="perfil-actions">
+            <a asp-action="Editar" class="btn btn-primary">Editar Perfil</a>
+            <a asp-action="Historial" class="btn btn-secondary">Ver Historial</a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .perfil-card {
+        background: white;
+        padding: 24px;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        max-width: 600px;
+    }
+    .perfil-header {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+    .perfil-header i {
+        font-size: 48px;
+        color: #4F46E5;
+    }
+    .perfil-header h3 {
+        margin: 0;
+        color: #333;
+    }
+    .perfil-info {
+        display: grid;
+        gap: 12px;
+    }
+    .info-row {
+        display: grid;
+        grid-template-columns: 150px 1fr;
+        gap: 8px;
+    }
+    .info-row label {
+        font-weight: 600;
+        color: #666;
+    }
+    .info-row span {
+        color: #333;
+    }
+    .perfil-actions {
+        display: flex;
+        gap: 12px;
+        margin-top: 24px;
+    }
+    .btn {
+        padding: 10px 20px;
+        border-radius: 6px;
+        text-decoration: none;
+        font-weight: 500;
+    }
+    .btn-primary {
+        background: #4F46E5;
+        color: white;
+    }
+    .btn-secondary {
+        background: #6B7280;
+        color: white;
+    }
+</style>
