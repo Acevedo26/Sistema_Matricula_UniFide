@@ -304,4 +304,101 @@ namespace ProyectoFinal_AcevedoJoseAndres.Models
         [Display(Name = "Verano")] Verano = 2,
         [Display(Name = "Intensivo")] Intensivo = 3
     }
+
+    // ============================================================
+    // HU-022: Lista de Espera
+    // ============================================================
+
+    /// <summary>
+    /// Representa la lista de espera de un curso cuando está lleno.
+    /// </summary>
+    public class ListaEspera
+    {
+        public int Id { get; set; }
+
+        public int SeccionCursoId { get; set; }
+        public virtual SeccionCurso? SeccionCurso { get; set; }
+
+        public int EstudianteId { get; set; }
+        public virtual Estudiante? Estudiante { get; set; }
+
+        public DateTime FechaSolicitud { get; set; } = DateTime.UtcNow;
+
+        public int Posicion { get; set; }
+
+        public bool EstaConfirmada { get; set; } = false;
+
+        public DateTime? FechaConfirmacion { get; set; }
+    }
+
+    // ============================================================
+    // HU-026: Solicitudes Especiales
+    // ============================================================
+
+    /// <summary>
+    /// Representa una solicitud especial de un estudiante.
+    /// </summary>
+    public class SolicitudEspecial
+    {
+        public int Id { get; set; }
+
+        public int EstudianteId { get; set; }
+        public virtual Estudiante? Estudiante { get; set; }
+
+        public TipoSolicitud Tipo { get; set; }
+
+        public string Descripcion { get; set; } = string.Empty;
+
+        public EstadoSolicitud Estado { get; set; } = EstadoSolicitud.Pendiente;
+
+        public DateTime FechaSolicitud { get; set; } = DateTime.UtcNow;
+
+        public DateTime? FechaRespuesta { get; set; }
+
+        public string? Justificacion { get; set; }
+
+        public string? ResolutorId { get; set; }
+    }
+
+    /// <summary>
+    /// Tipos de solicitudes especiales.
+    /// </summary>
+    public enum TipoSolicitud
+    {
+        [Display(Name = "Cambio de Carrera")]
+        CambioCarrera = 1,
+
+        [Display(Name = "Excepción de Horario")]
+        ExcepcionHorario = 2,
+
+        [Display(Name = "Ampliación de Cupo")]
+        AmpliacionCupo = 3,
+
+        [Display(Name = "Cancelación extemporánea")]
+        CancelacionExtemporanea = 4,
+
+        [Display(Name = "Cambio de Sección")]
+        CambioSeccion = 5,
+
+        [Display(Name = "Otro")]
+        Otro = 99
+    }
+
+    /// <summary>
+    /// Estados de una solicitud especial.
+    /// </summary>
+    public enum EstadoSolicitud
+    {
+        [Display(Name = "Pendiente")]
+        Pendiente = 1,
+
+        [Display(Name = "Aprobada")]
+        Aprobada = 2,
+
+        [Display(Name = "Rechazada")]
+        Rechazada = 3,
+
+        [Display(Name = "En Revisión")]
+        EnRevision = 4
+    }
 }

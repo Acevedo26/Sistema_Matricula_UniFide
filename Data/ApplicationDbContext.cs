@@ -54,6 +54,12 @@ namespace ProyectoFinal_AcevedoJoseAndres.Data
         /// <summary>Tabla de periodos académicos.</summary>
         public DbSet<PeriodoAcademico> PeriodosAcademicos { get; set; } = null!;
 
+        /// <summary>Tabla de listas de espera (HU-022).</summary>
+        public DbSet<ListaEspera> ListasEspera { get; set; } = null!;
+
+        /// <summary>Tabla de solicitudes especiales (HU-026).</summary>
+        public DbSet<SolicitudEspecial> SolicitudesEspeciales { get; set; } = null!;
+
         // -------------------------------------------------------
         // Configuración de relaciones y restricciones con Fluent API
         // -------------------------------------------------------

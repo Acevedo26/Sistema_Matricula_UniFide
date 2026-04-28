@@ -74,9 +74,26 @@ builder.Services.AddScoped<IMatriculaRepositorio, MatriculaRepositorio>();
 builder.Services.AddScoped<ICarreraServicio, CarreraServicio>();
 builder.Services.AddScoped<ICursoServicio, CursoServicio>();
 builder.Services.AddScoped<IMatriculaServicio, MatriculaServicio>();
+builder.Services.AddScoped<IValidacionMatriculaRepositorio, ValidacionMatriculaServicio>();
 
 // Registrar controladores con vistas Razor
 builder.Services.AddControllersWithViews();
+
+// Habilitar sesiones (necesario para persistir selección de cursos)
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddSession(opciones =>
+{
+    opciones.IdleTimeout = TimeSpan.FromMinutes(30);
+    opciones.Cookie.HttpOnly = true;
+    opciones.Cookie.IsEssential = true;
+});
+
+// Registrar ReporteServicio
+builder.Services.AddScoped<ProyectoFinal_AcevedoJoseAndres.Services.ReporteServicio>();
+
+// Registrar servicio de correo electrónico (SMTP configurado en appsettings.json → sección "Correo")
+builder.Services.AddScoped<ProyectoFinal_AcevedoJoseAndres.Services.ICorreoServicio,
+                           ProyectoFinal_AcevedoJoseAndres.Services.CorreoServicio>();
 
 var app = builder.Build();
 
@@ -93,7 +110,10 @@ app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseRouting();
 
-// Autenticación ANTES de autorización (orden importante)
+// BUG 1 CORREGIDO: UseSession() debe ir ANTES de UseAuthentication y UseAuthorization.
+// Si va después, HttpContext.Session es null cuando los controladores de matrícula
+// intentan leer/escribir la sesión (GuardarSeleccion, Pago, Verificando).
+app.UseSession();
 app.UseAuthentication();
 app.UseAuthorization();
 
