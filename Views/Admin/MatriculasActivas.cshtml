@@ -1,0 +1,108 @@
+@* Vista: Views/Admin/MatriculasActivas.cshtml
+   Lista de matrículas del periodo activo con buscador y filtro por estado. *@
+
+@model IEnumerable<ProyectoFinal_AcevedoJoseAndres.ViewModels.MatriculaResumenAdmin>
+@{
+    ViewData["Title"] = "Matrículas Activas";
+    Layout = "_LayoutAdmin";
+}
+
+<div style="padding:24px;">
+
+    <div class="admin-topbar">
+        <div class="admin-breadcrumb">
+            Dashboard › <strong>Matrículas Activas — @ViewBag.PeriodoCodigo</strong>
+        </div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="card-base mb-4">
+        <form method="get" asp-action="MatriculasActivas" class="d-flex gap-3 flex-wrap align-items-end">
+            <div style="flex:1; min-width:220px;">
+                <label style="font-size:12px; font-weight:600; color:#374151; display:block; margin-bottom:4px;">
+                    Buscar por código o estudiante
+                </label>
+                <div style="position:relative;">
+                    <i class="bi bi-search" style="position:absolute; left:10px; top:50%; transform:translateY(-50%); color:#9CA3AF;"></i>
+                    <input type="text" name="buscar" value="@ViewBag.Buscar"
+                           class="campo-input campo-input-sin-icono"
+                           style="padding-left:32px;"
+                           placeholder="Código de matrícula o nombre..." />
+                </div>
+            </div>
+            <div style="min-width:180px;">
+                <label style="font-size:12px; font-weight:600; color:#374151; display:block; margin-bottom:4px;">
+                    Estado
+                </label>
+                <select name="estado" class="campo-input campo-input-sin-icono">
+                    <option value="">Todos los estados</option>
+                    <option value="EnProceso"   selected="@(ViewBag.Estado == "EnProceso")">En Proceso</option>
+                    <option value="Confirmada"  selected="@(ViewBag.Estado == "Confirmada")">Confirmada</option>
+                    <option value="PendientePago" selected="@(ViewBag.Estado == "PendientePago")">Pendiente de Pago</option>
+                    <option value="Cancelada"   selected="@(ViewBag.Estado == "Cancelada")">Cancelada</option>
+                </select>
+            </div>
+            <button type="submit" class="btn-primario" style="width:auto; padding:10px 20px;">
+                <i class="bi bi-search me-1"></i> Buscar
+            </button>
+            <a asp-action="MatriculasActivas" class="btn-secundario" style="padding:10px 16px; text-decoration:none;">
+                Limpiar
+            </a>
+        </form>
+    </div>
+
+    <!-- Tabla de resultados -->
+    <div class="card-base">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3 style="font-size:14px; font-weight:700;">
+                @Model.Count() matrícula(s) encontrada(s)
+            </h3>
+            <a asp-controller="Admin" asp-action="Dashboard" class="ver-todos">← Volver al Dashboard</a>
+        </div>
+
+        @if (Model.Any())
+        {
+            <table class="tabla-admin">
+                <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Estudiante</th>
+                        <th>Carrera</th>
+                        <th>Estado</th>
+                        <th>Total</th>
+                        <th>Fecha</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var m in Model)
+                    {
+                        var colorEstado = m.Estado == "Confirmada" ? "#D1FAE5" :
+                                          m.Estado == "EnProceso"  ? "#EEF2FF" : "#FEE2E2";
+                        var textoEstado = m.Estado == "Confirmada" ? "#065F46" :
+                                          m.Estado == "EnProceso"  ? "#4F46E5" : "#991B1B";
+                        <tr>
+                            <td style="font-weight:700; font-size:11px; color:#4F46E5;">@m.Codigo</td>
+                            <td>@m.Estudiante</td>
+                            <td style="font-size:12px; color:#6B7280;">@m.Carrera</td>
+                            <td>
+                                <span style="background:@colorEstado; color:@textoEstado;
+                                             padding:3px 10px; border-radius:20px; font-size:11px; font-weight:600;">
+                                    @m.Estado
+                                </span>
+                            </td>
+                            <td style="font-weight:700;">₡@m.Total.ToString("N0")</td>
+                            <td style="font-size:12px; color:#6B7280;">@m.Fecha.ToString("dd/MM/yyyy")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <div class="text-center py-4" style="color:#9CA3AF;">
+                <i class="bi bi-credit-card" style="font-size:32px; display:block; margin-bottom:8px;"></i>
+                No hay matrículas con los filtros aplicados.
+            </div>
+        }
+    </div>
+</div>

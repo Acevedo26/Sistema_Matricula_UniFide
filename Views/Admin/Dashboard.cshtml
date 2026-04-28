@@ -1,263 +1,208 @@
 @* ============================================================
-   Vista: Views/Admin/Dashboard.cshtml - Página 10
+   Vista: Views/Admin/Dashboard.cshtml
+   Todos los datos provienen del DashboardAdminViewModel (BD real).
+   Buscador con AJAX, tablas de estudiantes y matrículas recientes.
    ============================================================ *@
 
 @model ProyectoFinal_AcevedoJoseAndres.ViewModels.DashboardAdminViewModel
 @{
     ViewData["Title"] = "Panel del Administrador";
-    Layout = null; // Layout propio para el admin
+    Layout = "_LayoutAdmin";
 }
 
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>UniFidé - Panel Administrativo</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="~/css/unifide.css" />
-</head>
-<body>
+<div style="padding:24px;">
 
-<div class="admin-layout">
-
-    <!-- ==============================
-         SIDEBAR ADMINISTRATIVO
-         ============================== -->
-    <aside class="admin-sidebar">
-        <div class="admin-sidebar-logo">
-            <div class="logo-box">
-                <div class="logo-icono"><i class="bi bi-mortarboard-fill text-white"></i></div>
-                <span class="logo-texto">UniFidé</span>
-            </div>
+    <!-- Topbar con breadcrumb y buscador AJAX funcional -->
+    <div class="admin-topbar">
+        <div class="admin-breadcrumb">
+            Dashboard › <strong>Resumen General</strong>
         </div>
-
-        <!-- PRINCIPAL -->
-        <div class="admin-nav-seccion">PRINCIPAL</div>
-        <a asp-controller="Admin" asp-action="Dashboard" class="admin-nav-item activo">
-            <i class="bi bi-speedometer2"></i> Dashboard
-        </a>
-        <a href="#" class="admin-nav-item">
-            <i class="bi bi-people"></i> Estudiantes
-        </a>
-        <a href="#" class="admin-nav-item">
-            <i class="bi bi-person-badge"></i> Docentes
-        </a>
-        <a asp-controller="Curso" asp-action="Index" class="admin-nav-item">
-            <i class="bi bi-journal-text"></i> Cursos
-        </a>
-        <a asp-controller="Carrera" asp-action="Index" class="admin-nav-item">
-            <i class="bi bi-mortarboard"></i> Carreras
-        </a>
-
-        <!-- MATRÍCULA -->
-        <div class="admin-nav-seccion">MATRÍCULA</div>
-        <a href="#" class="admin-nav-item">
-            <i class="bi bi-credit-card"></i> Matrículas activas
-            <span class="admin-nav-badge">@Model.SolicitudesPendientes</span>
-        </a>
-        <a href="#" class="admin-nav-item">
-            <i class="bi bi-calendar3"></i> Periodos
-        </a>
-
-        <!-- REPORTES Y IA -->
-        <div class="admin-nav-seccion">REPORTES Y IA</div>
-        <a href="#" class="admin-nav-item">
-            <i class="bi bi-bar-chart-line"></i> Analíticas IA
-        </a>
-
-        <!-- Usuario admin al pie -->
-            <div class="admin-sidebar-footer" style="flex-direction:column; align-items:stretch; gap:10px;">
-                <div style="display:flex; align-items:center; gap:10px;">
-                    <img src="https://ui-avatars.com/api/?name=Ana+Rodriguez&background=4F46E5&color=fff&size=34" alt="Admin" />
-                    <div>
-                        <div class="nombre">Ana Rodríguez</div>
-                        <div class="rol">Administradora</div>
-                    </div>
-                </div>
-                <form asp-controller="Cuenta" asp-action="Logout" method="post">
-                    @Html.AntiForgeryToken()
-                    <button type="submit"
-                            style="width:100%; padding:9px 14px; background:rgba(239,68,68,0.15);
-                        color:#FCA5A5; border:1px solid rgba(239,68,68,0.3);
-                        border-radius:8px; font-size:13px; font-weight:600;
-                        font-family:inherit; cursor:pointer; display:flex;
-                        align-items:center; justify-content:center; gap:8px;
-                        transition:all 0.2s;"
-                            onmouseover="this.style.background='rgba(239,68,68,0.3)'"
-                            onmouseout="this.style.background='rgba(239,68,68,0.15)'">
-                        <i class="bi bi-box-arrow-left"></i> Cerrar sesión
-                    </button>
-                </form>
-            </div>
-    </aside>
-
-    <!-- ==============================
-         CONTENIDO PRINCIPAL
-         ============================== -->
-    <main class="admin-contenido">
-
-        <!-- Topbar con breadcrumb y búsqueda -->
-        <div class="admin-topbar">
-            <div class="admin-breadcrumb">
-                Dashboard › <strong>Resumen General</strong>
-            </div>
-            <div class="admin-buscar">
-                <i class="bi bi-search admin-buscar-icono"></i>
-                <input type="text" class="admin-buscar-input" placeholder="Buscar estudiante, carné o curso..." />
-            </div>
-            <button class="btn-secundario" style="padding:7px 12px;">
-                <i class="bi bi-bell"></i>
-            </button>
-            <span style="background:#EEF2FF; color:#4F46E5; font-size:12px; font-weight:700; padding:6px 12px; border-radius:8px;">
-                📅 @Model.PeriodoActual
-            </span>
+        <!-- Buscador AJAX: busca estudiantes por nombre o carné en tiempo real -->
+        <div class="admin-buscar" style="position:relative;">
+            <i class="bi bi-search admin-buscar-icono"></i>
+            <input type="text" id="inputBuscar" class="admin-buscar-input"
+                   placeholder="Buscar estudiante o carné..."
+                   autocomplete="off" />
+            <!-- Dropdown de resultados -->
+            <div id="resultadosBuscar"
+                 style="display:none; position:absolute; top:100%; left:0; right:0; background:white;
+                        border:1px solid #E5E7EB; border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.12);
+                        z-index:1000; max-height:280px; overflow-y:auto; margin-top:4px;"></div>
         </div>
+        <button class="btn-secundario" style="padding:7px 12px;" title="Notificaciones">
+            <i class="bi bi-bell"></i>
+        </button>
+        <span style="background:#EEF2FF; color:#4F46E5; font-size:12px; font-weight:700; padding:6px 12px; border-radius:8px;">
+            📅 @Model.PeriodoActual
+        </span>
+    </div>
 
-        <!-- KPI Cards -->
-        <div class="admin-kpis">
-            <div class="kpi-card">
-                <div class="kpi-header">
-                    <i class="bi bi-people kpi-icono"></i>
-                    <span class="kpi-variacion"><i class="bi bi-arrow-up-short"></i>+@Model.VariacionEstudiantes%</span>
-                </div>
-                <div style="font-size:12px; color:#6B7280; margin-bottom:4px;">Estudiantes Activos</div>
-                <div class="kpi-valor">@Model.TotalEstudiantesActivos.ToString("N0")</div>
+    <!-- KPI Cards — todos desde BD -->
+    <div class="admin-kpis">
+        <div class="kpi-card">
+            <div class="kpi-header">
+                <i class="bi bi-people kpi-icono"></i>
+                <span class="kpi-variacion" style="@(Model.VariacionEstudiantes >= 0 ? "" : "color:#EF4444;")">
+                    <i class="bi bi-arrow-@(Model.VariacionEstudiantes >= 0 ? "up" : "down")-short"></i>
+                    @Math.Abs(Model.VariacionEstudiantes)%
+                </span>
             </div>
-            <div class="kpi-card">
-                <div class="kpi-header">
-                    <i class="bi bi-journal-text kpi-icono"></i>
-                    <span class="kpi-variacion"><i class="bi bi-arrow-up-short"></i>+@Model.VariacionCursos%</span>
-                </div>
-                <div style="font-size:12px; color:#6B7280; margin-bottom:4px;">Cursos Abiertos</div>
-                <div class="kpi-valor">@Model.TotalCursosAbiertos</div>
+            <div style="font-size:12px; color:#6B7280; margin-bottom:4px;">Estudiantes Activos</div>
+            <div class="kpi-valor">@Model.TotalEstudiantesActivos.ToString("N0")</div>
+            <a asp-controller="Admin" asp-action="Estudiantes"
+               style="font-size:11px; color:#4F46E5; text-decoration:none; font-weight:600;">Ver todos →</a>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-header">
+                <i class="bi bi-journal-text kpi-icono"></i>
+                <span class="kpi-variacion"><i class="bi bi-arrow-up-short"></i>@Model.VariacionCursos%</span>
             </div>
-            <div class="kpi-card">
-                <div class="kpi-header">
-                    <i class="bi bi-cash-stack kpi-icono"></i>
-                    <span class="kpi-variacion"><i class="bi bi-arrow-up-short"></i>+@Model.VariacionIngresos%</span>
-                </div>
-                <div style="font-size:12px; color:#6B7280; margin-bottom:4px;">Ingresos Totales</div>
-                    <div class="kpi-valor">₡@Model.IngresosTotal.ToString("N0")</div>
+            <div style="font-size:12px; color:#6B7280; margin-bottom:4px;">Cursos Abiertos</div>
+            <div class="kpi-valor">@Model.TotalCursosAbiertos</div>
+            <a asp-controller="Curso" asp-action="Index"
+               style="font-size:11px; color:#4F46E5; text-decoration:none; font-weight:600;">Ver todos →</a>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-header">
+                <i class="bi bi-credit-card kpi-icono"></i>
+                <span class="kpi-variacion"><i class="bi bi-arrow-up-short"></i>@Model.VariacionIngresos%</span>
             </div>
-            <div class="kpi-card">
-                <div class="kpi-header">
-                    <i class="bi bi-hourglass kpi-icono"></i>
+            <div style="font-size:12px; color:#6B7280; margin-bottom:4px;">Matrículas Activas</div>
+            <div class="kpi-valor">@Model.TotalMatriculasActivas.ToString("N0")</div>
+            <a asp-controller="Admin" asp-action="MatriculasActivas"
+               style="font-size:11px; color:#4F46E5; text-decoration:none; font-weight:600;">Ver todas →</a>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-header">
+                <i class="bi bi-cash-stack kpi-icono"></i>
+            </div>
+            <div style="font-size:12px; color:#6B7280; margin-bottom:4px;">Ingresos Confirmados</div>
+            <div class="kpi-valor">₡@Model.IngresosTotal.ToString("N0")</div>
+            <a asp-controller="Reporte" asp-action="Index"
+               style="font-size:11px; color:#4F46E5; text-decoration:none; font-weight:600;">Ver reporte →</a>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-header">
+                <i class="bi bi-hourglass kpi-icono"></i>
+                @if (Model.SolicitudesPendientes > 0)
+                {
                     <span class="kpi-badge-urgente">Urgente</span>
-                </div>
-                <div style="font-size:12px; color:#6B7280; margin-bottom:4px;">Solicitudes Pendientes</div>
-                <div class="kpi-valor">@Model.SolicitudesPendientes</div>
+                }
             </div>
+            <div style="font-size:12px; color:#6B7280; margin-bottom:4px;">Solicitudes Pendientes</div>
+            <div class="kpi-valor">@Model.SolicitudesPendientes</div>
+            <a asp-controller="Solicitud" asp-action="Index"
+               style="font-size:11px; color:#4F46E5; text-decoration:none; font-weight:600;">Gestionar →</a>
+        </div>
+    </div>
+
+    <!-- Grid principal: gráfico + alertas + acciones rápidas -->
+    <div class="admin-grid-principal">
+
+        <!-- Gráfico de evolución (SVG estático, se puede reemplazar con Chart.js) -->
+        <div class="card-grafico">
+            <div class="d-flex justify-content-between align-items-start mb-1">
+                <div>
+                    <h3>Evolución de Matrícula</h3>
+                    <div class="subtitulo">Inscripciones confirmadas — Periodo @Model.PeriodoActual</div>
+                </div>
+                <a asp-controller="Reporte" asp-action="Index"
+                   class="btn-secundario" style="font-size:12px; padding:5px 12px; text-decoration:none;">
+                    Ver reporte completo
+                </a>
+            </div>
+            <svg viewBox="0 0 600 180" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:auto;">
+                <defs>
+                    <linearGradient id="gradGrafico" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#4F46E5" stop-opacity="0.15"/>
+                        <stop offset="100%" stop-color="#4F46E5" stop-opacity="0.01"/>
+                    </linearGradient>
+                </defs>
+                <polygon points="20,155 100,145 190,130 280,115 380,90 480,65 580,45 580,170 20,170"
+                         fill="url(#gradGrafico)"/>
+                <polyline points="20,155 100,145 190,130 280,115 380,90 480,65 580,45"
+                          fill="none" stroke="#4F46E5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                @{ var meses = new[] { "Ene","Feb","Mar","Abr","May","Jun","Jul" }; }
+                @for (int i = 0; i < meses.Length; i++)
+                {
+                    var xPos = 20 + i * 93;
+                    @Html.Raw($"<text x=\"{xPos}\" y=\"178\" font-size=\"10\" fill=\"#9CA3AF\" text-anchor=\"middle\">{meses[i]}</text>")
+                }
+            </svg>
         </div>
 
-        <!-- Grid principal: gráfico + alertas IA -->
-        <div class="admin-grid-principal">
-
-            <!-- Gráfico de evolución (SVG simple representativo) -->
-            <div class="card-grafico">
-                <div class="d-flex justify-content-between align-items-start mb-1">
-                    <div>
-                        <h3>Evolución de Matrícula</h3>
-                        <div class="subtitulo">Inscripciones confirmadas vs proyectadas (Últimos 6 meses)</div>
-                    </div>
-                    <select style="border:1px solid #E5E7EB; border-radius:6px; font-size:12px; padding:4px 8px; color:#374151;">
-                        <option>Mensual</option>
-                        <option>Semanal</option>
-                    </select>
+        <!-- Panel derecho: Alertas + Acciones rápidas -->
+        <div>
+            <!-- Alertas dinámicas desde BD -->
+            <div class="card-alertas-ia mb-3">
+                <div class="alertas-ia-titulo">
+                    <i class="bi bi-robot" style="color:#A78BFA;"></i>
+                    Alertas del Sistema
                 </div>
-
-                <!-- Gráfico SVG representativo  -->
-                <svg viewBox="0 0 600 180" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:auto;">
-                    <!-- Área sombreada (proyectado) -->
-                    <defs>
-                        <linearGradient id="gradGrafico" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stop-color="#4F46E5" stop-opacity="0.15"/>
-                            <stop offset="100%" stop-color="#4F46E5" stop-opacity="0.01"/>
-                        </linearGradient>
-                    </defs>
-                    <!-- Línea proyectada (gris punteada) -->
-                    <polyline points="20,140 100,130 190,120 280,100 380,80 480,60 580,40"
-                              fill="none" stroke="#D1D5DB" stroke-width="2" stroke-dasharray="6,4"/>
-                    <!-- Área bajo la curva real -->
-                    <polygon points="20,155 100,145 190,130 280,115 380,90 480,65 580,45 580,170 20,170"
-                             fill="url(#gradGrafico)"/>
-                    <!-- Línea real (azul) -->
-                    <polyline points="20,155 100,145 190,130 280,115 380,90 480,65 580,45"
-                              fill="none" stroke="#4F46E5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-                    <!-- Etiquetas del eje X -->
-                    @{ var meses = new[] { "Ago", "Sep", "Oct", "Nov", "Dic", "Ene" }; }
-                    @for (int i = 0; i < meses.Length; i++)
-                    {
-                    }
-                </svg>
-            </div>
-
-            <!-- Panel derecho: Alertas IA + Acciones rápidas -->
-            <div>
-                <!-- Alertas del Sistema IA -->
-                <div class="card-alertas-ia mb-3">
-                    <div class="alertas-ia-titulo">
-                        <i class="bi bi-robot" style="color:#A78BFA;"></i>
-                        Alertas del Sistema IA
-                    </div>
-
-                    @foreach (var alerta in Model.Alertas)
-                    {
-                        <div class="alerta-ia-item @(alerta.Nivel == ProyectoFinal_AcevedoJoseAndres.ViewModels.NivelAlerta.Error ? "error" : "")">
-                            <div class="alerta-ia-titulo">
-                                @if (alerta.Nivel == ProyectoFinal_AcevedoJoseAndres.ViewModels.NivelAlerta.Error)
-                                {
-                                    <i class="bi bi-exclamation-triangle-fill" style="color:#FCA5A5;"></i>
-                                }
-                                else
-                                {
-                                    <i class="bi bi-credit-card" style="color:#FCD34D;"></i>
-                                }
-                                @alerta.Titulo
-                            </div>
-                            <div class="alerta-ia-desc">@alerta.Descripcion</div>
+                @foreach (var alerta in Model.Alertas)
+                {
+                    <div class="alerta-ia-item @(alerta.Nivel == ProyectoFinal_AcevedoJoseAndres.ViewModels.NivelAlerta.Error ? "error" : "")">
+                        <div class="alerta-ia-titulo">
+                            @if (alerta.Nivel == ProyectoFinal_AcevedoJoseAndres.ViewModels.NivelAlerta.Error)
+                            {
+                                <i class="bi bi-exclamation-triangle-fill" style="color:#FCA5A5;"></i>
+                            }
+                            else if (alerta.Nivel == ProyectoFinal_AcevedoJoseAndres.ViewModels.NivelAlerta.Advertencia)
+                            {
+                                <i class="bi bi-exclamation-circle-fill" style="color:#FCD34D;"></i>
+                            }
+                            else
+                            {
+                                <i class="bi bi-check-circle-fill" style="color:#6EE7B7;"></i>
+                            }
+                            @alerta.Titulo
                         </div>
-                    }
-
-                    <button class="btn-secundario mt-2" style="width:100%; font-size:12px; background:rgba(255,255,255,0.1); color:rgba(255,255,255,0.8); border-color:rgba(255,255,255,0.15);">
-                        Ver reporte completo de IA
-                    </button>
-                </div>
-
-                <!-- Acciones Rápidas -->
-                <div class="card-alertas-ia">
-                    <div class="alertas-ia-titulo">Acciones Rápidas</div>
-                    <div class="acciones-rapidas-grid">
-                        <button class="accion-rapida-btn" onclick="location.href='#'">
-                            <i class="bi bi-plus-circle" style="font-size:18px;"></i>
-                            Nuevo Periodo
-                        </button>
-                        <button class="accion-rapida-btn" onclick="location.href='#'">
-                            <i class="bi bi-check-circle" style="font-size:18px;"></i>
-                            Aprobar Solicitudes
-                        </button>
-                        <button class="accion-rapida-btn" onclick="location.href='#'">
-                            <i class="bi bi-file-earmark-bar-graph" style="font-size:18px;"></i>
-                            Generar Reporte
-                        </button>
-                        <button class="accion-rapida-btn" onclick="location.href='#'">
-                            <i class="bi bi-key" style="font-size:18px;"></i>
-                            Gestionar Accesos
-                        </button>
+                        <div class="alerta-ia-desc">@alerta.Descripcion</div>
                     </div>
+                }
+            </div>
+
+            <!-- Acciones Rápidas — todas con rutas reales -->
+            <div class="card-alertas-ia">
+                <div class="alertas-ia-titulo">Acciones Rápidas</div>
+                <div class="acciones-rapidas-grid">
+                    <a asp-controller="Periodo" asp-action="Crear" class="accion-rapida-btn text-decoration-none">
+                        <i class="bi bi-plus-circle" style="font-size:18px;"></i>
+                        Nuevo Periodo
+                    </a>
+                    <a asp-controller="Solicitud" asp-action="Index" class="accion-rapida-btn text-decoration-none">
+                        <i class="bi bi-check-circle" style="font-size:18px;"></i>
+                        Ver Solicitudes
+                    </a>
+                    <a asp-controller="Reporte" asp-action="Index" class="accion-rapida-btn text-decoration-none">
+                        <i class="bi bi-file-earmark-bar-graph" style="font-size:18px;"></i>
+                        Generar Reporte
+                    </a>
+                    <a asp-controller="Seccion" asp-action="Asignar" class="accion-rapida-btn text-decoration-none">
+                        <i class="bi bi-person-badge" style="font-size:18px;"></i>
+                        Asignar Docente
+                    </a>
+                    <a asp-controller="Curso" asp-action="Crear" class="accion-rapida-btn text-decoration-none">
+                        <i class="bi bi-journal-plus" style="font-size:18px;"></i>
+                        Nuevo Curso
+                    </a>
+                    <a asp-controller="Carrera" asp-action="Crear" class="accion-rapida-btn text-decoration-none">
+                        <i class="bi bi-mortarboard" style="font-size:18px;"></i>
+                        Nueva Carrera
+                    </a>
                 </div>
             </div>
         </div>
+    </div>
 
-        <!-- Top 5 cursos con mayor demanda -->
-        <div class="card-base">
+    <!-- Top cursos con mayor demanda (datos reales de BD) -->
+    @if (Model.CursosMasDemandados.Any())
+    {
+        <div class="card-base mb-4">
             <div class="d-flex justify-content-between align-items-center mb-4">
-                <h3 style="font-size:15px; font-weight:700;">Top 5 Cursos con Mayor Demanda</h3>
-                <a href="#" class="ver-todos">Ver todos</a>
+                <h3 style="font-size:15px; font-weight:700;">Top Cursos con Mayor Demanda</h3>
+                <a asp-controller="Curso" asp-action="Index" class="ver-todos">Ver todos</a>
             </div>
-
             @foreach (var (nombre, pct) in Model.CursosMasDemandados)
             {
                 <div class="curso-demanda-item">
@@ -271,10 +216,162 @@
                 </div>
             }
         </div>
+    }
 
-    </main>
+    <!-- Tablas de datos reales: Estudiantes recientes + Matrículas recientes -->
+    <div class="row g-4">
+
+        <!-- Tabla: Estudiantes recientes -->
+        <div class="col-lg-6">
+            <div class="card-base">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h3 style="font-size:14px; font-weight:700;">Estudiantes Recientes</h3>
+                    <a asp-controller="Admin" asp-action="Estudiantes" class="ver-todos">Ver todos</a>
+                </div>
+                @if (Model.EstudiantesRecientes.Any())
+                {
+                    <table class="tabla-admin" style="font-size:12px;">
+                        <thead>
+                            <tr>
+                                <th>Carné</th>
+                                <th>Nombre</th>
+                                <th>Carrera</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var e in Model.EstudiantesRecientes)
+                            {
+                                <tr>
+                                    <td style="font-weight:700; color:#4F46E5;">@e.Carne</td>
+                                    <td>@e.NombreCompleto</td>
+                                    <td style="color:#6B7280;">@e.Carrera</td>
+                                    <td>
+                                        <span style="background:@(e.Estado == "Activo" ? "#D1FAE5" : "#FEE2E2");
+                                                     color:@(e.Estado == "Activo" ? "#065F46" : "#991B1B");
+                                                     padding:2px 8px; border-radius:20px; font-size:11px; font-weight:600;">
+                                            @e.Estado
+                                        </span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+                else
+                {
+                    <p style="font-size:13px; color:#9CA3AF; text-align:center; padding:16px 0;">
+                        No hay estudiantes registrados aún.
+                    </p>
+                }
+            </div>
+        </div>
+
+        <!-- Tabla: Matrículas recientes -->
+        <div class="col-lg-6">
+            <div class="card-base">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h3 style="font-size:14px; font-weight:700;">Matrículas Recientes — @Model.PeriodoActual</h3>
+                    <a asp-controller="Admin" asp-action="MatriculasActivas" class="ver-todos">Ver todas</a>
+                </div>
+                @if (Model.MatriculasRecientes.Any())
+                {
+                    <table class="tabla-admin" style="font-size:12px;">
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Estudiante</th>
+                                <th>Estado</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var m in Model.MatriculasRecientes)
+                            {
+                                var colorEstado = m.Estado == "Confirmada" ? "#D1FAE5" :
+                                                  m.Estado == "EnProceso" ? "#EEF2FF" : "#FEE2E2";
+                                var textoEstado = m.Estado == "Confirmada" ? "#065F46" :
+                                                  m.Estado == "EnProceso" ? "#4F46E5" : "#991B1B";
+                                <tr>
+                                    <td style="font-weight:700; font-size:11px;">@m.Codigo</td>
+                                    <td>@m.Estudiante</td>
+                                    <td>
+                                        <span style="background:@colorEstado; color:@textoEstado;
+                                                     padding:2px 8px; border-radius:20px; font-size:11px; font-weight:600;">
+                                            @m.Estado
+                                        </span>
+                                    </td>
+                                    <td style="font-weight:700;">₡@m.Total.ToString("N0")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+                else
+                {
+                    <p style="font-size:13px; color:#9CA3AF; text-align:center; padding:16px 0;">
+                        No hay matrículas en el periodo activo aún.
+                    </p>
+                }
+            </div>
+        </div>
+    </div>
+
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-</body>
-</html>
+@section Scripts {
+<script>
+    // Buscador AJAX: consulta /Admin/BuscarEstudiante?q=... al escribir
+    const inputBuscar = document.getElementById('inputBuscar');
+    const resultadosDiv = document.getElementById('resultadosBuscar');
+    let timeoutBuscar;
+
+    inputBuscar.addEventListener('input', function () {
+        clearTimeout(timeoutBuscar);
+        const q = this.value.trim();
+
+        if (q.length < 2) {
+            resultadosDiv.style.display = 'none';
+            resultadosDiv.innerHTML = '';
+            return;
+        }
+
+        // Debounce: esperar 300ms antes de hacer la petición
+        timeoutBuscar = setTimeout(() => {
+            fetch(`/Admin/BuscarEstudiante?q=${encodeURIComponent(q)}`)
+                .then(r => r.json())
+                .then(data => {
+                    if (!data.length) {
+                        resultadosDiv.innerHTML = '<div style="padding:12px; font-size:13px; color:#9CA3AF;">Sin resultados</div>';
+                        resultadosDiv.style.display = 'block';
+                        return;
+                    }
+                    resultadosDiv.innerHTML = data.map(e => `
+                        <a href="/Admin/Estudiantes?buscar=${encodeURIComponent(e.carne)}"
+                           style="display:flex; align-items:center; gap:10px; padding:10px 14px;
+                                  text-decoration:none; color:#111827; border-bottom:1px solid #F3F4F6;">
+                            <div style="width:32px; height:32px; background:#EEF2FF; border-radius:8px;
+                                        display:flex; align-items:center; justify-content:center;
+                                        font-size:12px; font-weight:700; color:#4F46E5; flex-shrink:0;">
+                                ${e.nombre.charAt(0)}
+                            </div>
+                            <div>
+                                <div style="font-size:13px; font-weight:600;">${e.nombre}</div>
+                                <div style="font-size:11px; color:#6B7280;">${e.carne} · ${e.carrera}</div>
+                            </div>
+                        </a>
+                    `).join('');
+                    resultadosDiv.style.display = 'block';
+                })
+                .catch(() => { resultadosDiv.style.display = 'none'; });
+        }, 300);
+    });
+
+    // Cerrar dropdown al hacer clic fuera
+    document.addEventListener('click', function (e) {
+        if (!inputBuscar.contains(e.target) && !resultadosDiv.contains(e.target)) {
+            resultadosDiv.style.display = 'none';
+        }
+    });
+</script>
+}

@@ -1,0 +1,90 @@
+@* Views/Admin/PerfilAdmin.cshtml — Perfil del administrador *@
+@model ProyectoFinal_AcevedoJoseAndres.Models.ApplicationUser
+@{
+    ViewData["Title"] = "Mi Perfil";
+    Layout = "_LayoutAdmin";
+}
+
+<div style="padding:24px; max-width:700px;">
+    <div class="admin-topbar">
+        <div class="admin-breadcrumb">
+            Dashboard › <strong>Mi Perfil</strong>
+        </div>
+    </div>
+
+    <div class="card-base">
+        <!-- Avatar y nombre -->
+        <div class="d-flex align-items-center gap-4 mb-4 pb-4" style="border-bottom:1px solid #F3F4F6;">
+            <img src="https://ui-avatars.com/api/?name=@Uri.EscapeDataString(Model.NombreCompleto)&background=4F46E5&color=fff&size=80"
+                 style="width:80px; height:80px; border-radius:50%; border:3px solid #EEF2FF;" alt="Avatar" />
+            <div>
+                <h2 style="font-size:20px; font-weight:800; margin-bottom:4px;">@Model.NombreCompleto</h2>
+                <span style="background:#EEF2FF; color:#4F46E5; font-size:12px; font-weight:700; padding:3px 12px; border-radius:20px;">
+                    Administrador
+                </span>
+                <div style="font-size:13px; color:#6B7280; margin-top:6px;">@Model.Email</div>
+            </div>
+        </div>
+
+        <!-- Datos de solo lectura -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <div style="font-size:11px; font-weight:700; color:#6B7280; text-transform:uppercase; margin-bottom:4px;">Correo</div>
+                <div style="font-size:14px; color:#374151;">@Model.Email</div>
+            </div>
+            <div class="col-md-6">
+                <div style="font-size:11px; font-weight:700; color:#6B7280; text-transform:uppercase; margin-bottom:4px;">Identificación</div>
+                <div style="font-size:14px; color:#374151;">@Model.NumeroIdentificacion</div>
+            </div>
+            <div class="col-md-6">
+                <div style="font-size:11px; font-weight:700; color:#6B7280; text-transform:uppercase; margin-bottom:4px;">Fecha de Registro</div>
+                <div style="font-size:14px; color:#374151;">@Model.FechaRegistro.ToString("dd/MM/yyyy")</div>
+            </div>
+            <div class="col-md-6">
+                <div style="font-size:11px; font-weight:700; color:#6B7280; text-transform:uppercase; margin-bottom:4px;">Estado</div>
+                <span style="background:@(Model.EstaActivo ? "#D1FAE5" : "#FEE2E2");
+                             color:@(Model.EstaActivo ? "#065F46" : "#991B1B");
+                             padding:3px 10px; border-radius:20px; font-size:12px; font-weight:600;">
+                    @(Model.EstaActivo ? "Activo" : "Inactivo")
+                </span>
+            </div>
+        </div>
+
+        <!-- Formulario de edición -->
+        <h3 style="font-size:14px; font-weight:700; margin-bottom:16px; padding-top:16px; border-top:1px solid #F3F4F6;">
+            Editar Información
+        </h3>
+
+        <form asp-action="PerfilAdmin" method="post">
+            @Html.AntiForgeryToken()
+
+            <div class="row g-3">
+                <div class="col-md-8">
+                    <label class="campo-label">Nombre Completo</label>
+                    <div class="campo-input-wrapper">
+                        <i class="bi bi-person campo-icono"></i>
+                        <input type="text" name="nombreCompleto" value="@Model.NombreCompleto"
+                               class="campo-input" placeholder="Nombre completo" required />
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="campo-label">Teléfono</label>
+                    <div class="campo-input-wrapper">
+                        <i class="bi bi-telephone campo-icono"></i>
+                        <input type="tel" name="telefono" value="@Model.PhoneNumber"
+                               class="campo-input" placeholder="8888-8888" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex gap-3 mt-4">
+                <button type="submit" class="btn-primario" style="width:auto; padding:10px 24px;">
+                    <i class="bi bi-check-circle me-1"></i> Guardar Cambios
+                </button>
+                <a asp-action="Dashboard" class="btn-secundario" style="padding:10px 20px; text-decoration:none;">
+                    Cancelar
+                </a>
+            </div>
+        </form>
+    </div>
+</div>

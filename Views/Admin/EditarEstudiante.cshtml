@@ -1,0 +1,109 @@
+@* Views/Admin/EditarEstudiante.cshtml — Edición académica de un estudiante *@
+@model ProyectoFinal_AcevedoJoseAndres.Models.Estudiante
+@{
+    ViewData["Title"] = "Editar Estudiante";
+    Layout = "_LayoutAdmin";
+    var carreras = ViewBag.Carreras as IEnumerable<ProyectoFinal_AcevedoJoseAndres.Models.Carrera>
+                   ?? Enumerable.Empty<ProyectoFinal_AcevedoJoseAndres.Models.Carrera>();
+}
+
+<div style="padding:24px;">
+    <div class="admin-topbar">
+        <div class="admin-breadcrumb">
+            Dashboard ›
+            <a asp-action="Estudiantes" style="color:#4F46E5; text-decoration:none;">Estudiantes</a> ›
+            <strong>Editar @Model.ApplicationUser?.NombreCompleto</strong>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Datos de solo lectura (identidad) -->
+        <div class="col-lg-4">
+            <div class="card-base">
+                <div class="text-center mb-3">
+                    <img src="https://ui-avatars.com/api/?name=@Uri.EscapeDataString(Model.ApplicationUser?.NombreCompleto ?? "E")&background=4F46E5&color=fff&size=80"
+                         style="width:80px; height:80px; border-radius:50%; border:3px solid #EEF2FF;" alt="Avatar" />
+                </div>
+                <h3 style="font-size:15px; font-weight:700; margin-bottom:16px; text-align:center;">
+                    Datos de Identidad
+                </h3>
+                <div style="display:grid; gap:10px; font-size:13px;">
+                    <div>
+                        <span style="font-weight:600; color:#6B7280; display:block; font-size:11px; text-transform:uppercase; margin-bottom:2px;">Nombre Completo</span>
+                        <span>@Model.ApplicationUser?.NombreCompleto</span>
+                    </div>
+                    <div>
+                        <span style="font-weight:600; color:#6B7280; display:block; font-size:11px; text-transform:uppercase; margin-bottom:2px;">Correo</span>
+                        <span style="color:#4F46E5;">@Model.ApplicationUser?.Email</span>
+                    </div>
+                    <div>
+                        <span style="font-weight:600; color:#6B7280; display:block; font-size:11px; text-transform:uppercase; margin-bottom:2px;">Carné</span>
+                        <span style="font-weight:700;">@Model.Carne</span>
+                    </div>
+                    <div>
+                        <span style="font-weight:600; color:#6B7280; display:block; font-size:11px; text-transform:uppercase; margin-bottom:2px;">Fecha de Ingreso</span>
+                        <span>@Model.FechaIngreso.ToString("dd/MM/yyyy")</span>
+                    </div>
+                    <div>
+                        <span style="font-weight:600; color:#6B7280; display:block; font-size:11px; text-transform:uppercase; margin-bottom:2px;">Promedio (GPA)</span>
+                        <span style="font-weight:700; color:#4F46E5;">@Model.Promedio.ToString("F2")</span>
+                    </div>
+                    <div>
+                        <span style="font-weight:600; color:#6B7280; display:block; font-size:11px; text-transform:uppercase; margin-bottom:2px;">Créditos Aprobados</span>
+                        <span>@Model.CreditosAprobados</span>
+                    </div>
+                </div>
+                <div style="margin-top:14px; padding:10px; background:#FEF3C7; border-radius:8px; font-size:12px; color:#92400E;">
+                    <i class="bi bi-info-circle me-1"></i>
+                    El nombre, correo y carné no son editables desde aquí.
+                </div>
+            </div>
+        </div>
+
+        <!-- Formulario de edición académica -->
+        <div class="col-lg-8">
+            <div class="card-base">
+                <h3 style="font-size:15px; font-weight:700; margin-bottom:20px;">Datos Académicos Editables</h3>
+
+                <form asp-action="EditarEstudiante" asp-route-id="@Model.Id" method="post">
+                    @Html.AntiForgeryToken()
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="campo-label">Carrera <span style="color:#EF4444;">*</span></label>
+                            <select name="carreraId" class="campo-input campo-input-sin-icono" required>
+                                @foreach (var c in carreras)
+                                {
+                                    <option value="@c.Id" selected="@(Model.CarreraId == c.Id)">@c.Nombre</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="campo-label">Semestre Actual <span style="color:#EF4444;">*</span></label>
+                            <input type="number" name="semestreActual" value="@Model.SemestreActual"
+                                   min="1" max="12" class="campo-input campo-input-sin-icono" required />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="campo-label">Estado <span style="color:#EF4444;">*</span></label>
+                            <select name="estado" class="campo-input campo-input-sin-icono" required>
+                                @foreach (var est in Enum.GetValues<ProyectoFinal_AcevedoJoseAndres.Models.EstadoEstudiante>())
+                                {
+                                    <option value="@est" selected="@(Model.Estado == est)">@est</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-3 mt-4">
+                        <button type="submit" class="btn-primario" style="width:auto; padding:10px 24px;">
+                            <i class="bi bi-check-circle me-1"></i> Guardar Cambios
+                        </button>
+                        <a asp-action="Estudiantes" class="btn-secundario" style="padding:10px 20px; text-decoration:none;">
+                            Cancelar
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
