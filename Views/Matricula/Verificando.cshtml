@@ -1,12 +1,15 @@
-@* ============================================================
-   Vista: Views/Matricula/Verificando.cshtml - Página 5
-   ============================================================ *@
+@* BUG 5 CORREGIDO: antes la tabla mostraba siempre los mismos 4 cursos hardcodeados.
+   Ahora el controlador pasa los cursos reales de la sesión como modelo.
+   BUG 13 CORREGIDO: el orden del stepper era inconsistente con las otras vistas.
+   Orden correcto: Selección → Validación → Pago → Confirmación *@
 
+@model IEnumerable<ProyectoFinal_AcevedoJoseAndres.ViewModels.CursoEnMatricula>
 @{
     ViewData["Title"] = "Verificando Matrícula";
 }
 
-<!-- STEPPER -->
+@* BUG 13 CORREGIDO: stepper ahora es consistente con Tradicional.cshtml y Pago.cshtml
+   Orden: Selección → Validación → Pago → Confirmación *@
 <div class="stepper">
     <div class="step-item completado"><div class="step-circulo"><i class="bi bi-check"></i></div><div class="step-label">Selección</div></div>
     <div class="step-item activo"><div class="step-circulo">2</div><div class="step-label">Validación</div></div>
@@ -72,50 +75,29 @@
                 </a>
             </div>
 
-            <!-- Tabla de cursos seleccionados -->
+            <!-- Tabla de cursos reales desde la sesión (BUG 5 CORREGIDO) -->
+            <!-- Antes mostraba siempre CS-301, CS-305, MA-202, HU-101 sin importar lo seleccionado -->
             <table class="tabla-admin">
                 <thead>
                     <tr>
-                        <th>Código</th>
                         <th>Asignatura</th>
                         <th>Créditos</th>
-                        <th>Horario</th>
-                        <th>Docente</th>
+                        <th>Precio</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr>
-                        <td style="font-weight:700;">CS-301</td>
-                        <td>Inteligencia Artificial</td>
-                        <td><span class="creditos-badge" style="font-size:11px;">4</span></td>
-                        <td style="font-size:12px; color:#6B7280;">Lun 08:00-10:00 / Mié 08:00-10:00</td>
-                        <td>Dr. Alan Turing</td>
-                    </tr>
-                    <tr>
-                        <td style="font-weight:700;">CS-305</td>
-                        <td>Bases de Datos II</td>
-                        <td><span class="creditos-badge" style="font-size:11px;">4</span></td>
-                        <td style="font-size:12px; color:#6B7280;">Mar 14:00-16:00 / Jue 14:00-16:00</td>
-                        <td>Ing. Grace Hopper</td>
-                    </tr>
-                    <tr>
-                        <td style="font-weight:700;">MA-202</td>
-                        <td>Estadística Aplicada</td>
-                        <td><span class="creditos-badge" style="font-size:11px;">3</span></td>
-                        <td style="font-size:12px; color:#6B7280;">Vie 09:00-12:00</td>
-                        <td>Lic. Ada Lovelace</td>
-                    </tr>
-                    <tr>
-                        <td style="font-weight:700;">HU-101</td>
-                        <td>Ética Profesional</td>
-                        <td><span class="creditos-badge" style="font-size:11px;">2</span></td>
-                        <td style="font-size:12px; color:#6B7280;">Sáb 10:00-12:00</td>
-                        <td>Dr. John Doe</td>
-                    </tr>
+                    @foreach (var curso in Model)
+                    {
+                        <tr>
+                            <td>@curso.Nombre</td>
+                            <td><span class="creditos-badge" style="font-size:11px;">@curso.Creditos</span></td>
+                            <td>&#8353;@curso.Precio.ToString("N0")</td>
+                        </tr>
+                    }
                     <tr style="font-weight:700; background:#FAFAFA;">
-                        <td colspan="2"><strong>Total Créditos Académicos</strong></td>
-                        <td><span class="creditos-badge" style="font-size:11px; font-weight:800;">13</span></td>
-                        <td colspan="2"></td>
+                        <td><strong>Total Créditos / Costo</strong></td>
+                        <td><span class="creditos-badge" style="font-size:11px; font-weight:800;">@Model.Sum(c => c.Creditos)</span></td>
+                        <td><strong>&#8353;@Model.Sum(c => c.Precio).ToString("N0")</strong></td>
                     </tr>
                 </tbody>
             </table>

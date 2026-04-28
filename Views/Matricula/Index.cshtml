@@ -1,54 +1,83 @@
-@* ============================================================
-   Vista: Views/Matricula/Index.cshtml
-   Descripción: Página principal de matrícula - elige entre
-                matrícula tradicional o asistente IA.
-                Idéntica a la Página 3 del prototipo.
-   ============================================================ *@
+@* Vista: Views/Matricula/Index.cshtml — Página principal de matrícula *@
 
 @{
-    ViewData["Title"] = "Mi Matrícula 2026-I";
+    ViewData["Title"] = "Mi Matrícula";
+    var periodoCodigo = ViewBag.PeriodoCodigo as string ?? "2026-I";
+    var semanaActual = (int)(ViewBag.SemanaActual ?? 1);
+    var totalSemanas = (int)(ViewBag.TotalSemanas ?? 1);
+    var porcentaje = (int)(ViewBag.PorcentajeProgreso ?? 0);
+    var cursosMatriculados = (int)(ViewBag.CursosMatriculados ?? 0);
+    var pagoConfirmado = (bool)(ViewBag.PagoConfirmado ?? false);
+    var nombreCarrera = ViewBag.NombreCarrera as string ?? "Su Carrera";
 }
 
 <div class="matricula-page pb-5">
 
-    <!-- Estado del sistema -->
+    <!-- Estado del sistema y semana real del periodo -->
     <div class="d-flex align-items-center gap-2 mb-2">
         <span style="font-size:12px; font-weight:700; color:#10B981; background:#D1FAE5; padding:3px 10px; border-radius:20px;">
-            ● Sistema disponible
+            &#9679; Sistema disponible
         </span>
-        <span style="font-size:12px; color:#6B7280; background:#F3F4F6; padding:3px 10px; border-radius:20px;">
-            📅 Semana 2 de 3
-        </span>
+        @if (totalSemanas > 1)
+        {
+            <span style="font-size:12px; color:#6B7280; background:#F3F4F6; padding:3px 10px; border-radius:20px;">
+                Semana @semanaActual de @totalSemanas
+            </span>
+        }
     </div>
 
     <div class="matricula-titulo">
-        <h1>Mi Matrícula 2026-I</h1>
+        <h1>Mi Matrícula @periodoCodigo</h1>
     </div>
 
-    <!-- Banner de estado académico -->
+    <!-- Banner de estado académico con datos reales -->
     <div class="banner-estado">
         <div class="banner-estado-info">
             <div style="font-size:11px; opacity:0.75; font-weight:600; letter-spacing:0.5px; text-transform:uppercase; margin-bottom:6px;">
-                ✦ Progreso Académico
+                @nombreCarrera
             </div>
-            <h2>Estado Personal</h2>
+            <h2>
+                @if (pagoConfirmado)
+                {
+                    <span>Matrícula Confirmada</span>
+                }
+                else if (cursosMatriculados > 0)
+                {
+                    <span>Matrícula en Proceso</span>
+                }
+                else
+                {
+                    <span>Inicia tu Matrícula</span>
+                }
+            </h2>
             <p>
-                Has completado 4 de 5 cursos requeridos para este semestre.
-                ¡Estás a un paso de completar tu carga académica!
+                @if (pagoConfirmado)
+                {
+                    <span>Tu matrícula está confirmada con @cursosMatriculados curso(s). ¡Listo para el semestre!</span>
+                }
+                else if (cursosMatriculados > 0)
+                {
+                    <span>Tienes @cursosMatriculados curso(s) seleccionado(s). Completa el pago para confirmar.</span>
+                }
+                else
+                {
+                    <span>Aún no has seleccionado cursos. Elige tu modalidad de matrícula para comenzar.</span>
+                }
             </p>
             <div class="banner-estado-acciones">
-                <a asp-controller="Matricula" asp-action="Tradicional" class="btn-banner-primario">
-                    Continuar matrícula →
-                </a>
-                <a href="#cursos" class="btn-banner-secundario">
-                    Ver mis cursos
-                </a>
+                @if (!pagoConfirmado)
+                {
+                    <a asp-controller="Matricula" asp-action="Tradicional" class="btn-banner-primario">
+                        @(cursosMatriculados > 0 ? "Continuar matrícula →" : "Comenzar matrícula →")
+                    </a>
+                }
+                <a href="#cursos" class="btn-banner-secundario">Ver cursos disponibles</a>
             </div>
         </div>
         <div class="banner-estado-circulo">
             <div class="text-center">
-                <div class="banner-circulo-valor">80%</div>
-                <div class="banner-circulo-label">COMPLETADO</div>
+                <div class="banner-circulo-valor">@porcentaje%</div>
+                <div class="banner-circulo-label">@(pagoConfirmado ? "CONFIRMADO" : "COMPLETADO")</div>
             </div>
         </div>
     </div>
@@ -77,7 +106,7 @@
 
         <!-- Opción 2: Asistente IA (RECOMENDADO) -->
         <div class="opcion-matricula-card recomendado">
-            <div class="badge-recomendado">✦ Recomendado</div>
+            <div class="badge-recomendado">&#10022; Recomendado</div>
             <div class="opcion-icono"><i class="bi bi-robot"></i></div>
             <div class="opcion-titulo">
                 Asistente IA
@@ -97,70 +126,48 @@
         </div>
     </div>
 
-    <!-- Cursos disponibles (catálogo) -->
+    <!-- Catálogo de cursos reales de la carrera del estudiante -->
     <div id="cursos">
         <div class="cursos-filtros mb-2">
             <h3 class="cursos-disponibles-titulo me-3">Cursos disponibles</h3>
             <button class="filtro-btn activo"><i class="bi bi-funnel"></i> Filtros</button>
-            <button class="filtro-btn activo">Área: Ingeniería</button>
-            <button class="filtro-btn activo">Modalidad: Presencial</button>
-            <button class="filtro-btn activo">Mañana</button>
         </div>
 
         <div class="cursos-grid">
-            @{
-                var cursosDemo = new[]
-                {
-                    new { Codigo="MAT202", Nombre="Cálculo Diferencial II", Docente="Dr. Jaime Pérez",
-                          Horario="Lun/Mie 08:00", Lugar="Aula 402-B", Creditos=4,
-                          Cupos=5, ColorBorde="#4F46E5" },
-                    new { Codigo="CS105", Nombre="Algoritmos Avanzados", Docente="MSc. Ana Torres",
-                          Horario="Mar/Jue 10:00", Lugar="Lab Comp 2", Creditos=5,
-                          Cupos=24, ColorBorde="#7C3AED" },
-                    new { Codigo="FIS301", Nombre="Física Moderna", Docente="Dr. Roberto G.",
-                          Horario="Vie 14:00", Lugar="Aula 101", Creditos=4,
-                          Cupos=15, ColorBorde="#06B6D4" },
-                    new { Codigo="BIO102", Nombre="Biología Molecular", Docente="Dra. Clara Ruiz",
-                          Horario="Lun 09:00", Lugar="Lab Bio 1", Creditos=3,
-                          Cupos=1, ColorBorde="#10B981" },
-                    new { Codigo="HIS200", Nombre="Historia del Arte II", Docente="Lic. Mario Díaz",
-                          Horario="Jue 16:00", Lugar="Aula 205", Creditos=2,
-                          Cupos=40, ColorBorde="#F59E0B" },
-                    new { Codigo="ECO301", Nombre="Microeconomía", Docente="Dr. Pedro H.",
-                          Horario="Mie 11:00", Lugar="Aula 310", Creditos=4,
-                          Cupos=8, ColorBorde="#EF4444" },
-                };
-            }
-
-            @foreach (var c in cursosDemo)
+            @if (ViewBag.CursosCarrera != null)
             {
-                <div class="curso-card">
-                    <div class="curso-card-codigo">
-                        <span>@c.Codigo</span>
-                        <i class="bi bi-bookmark" style="font-size:14px; color:#9CA3AF; cursor:pointer;"></i>
-                    </div>
-                    <div class="curso-card-nombre">@c.Nombre</div>
-                    <div class="curso-card-docente">
-                        <i class="bi bi-person" style="font-size:11px;"></i> @c.Docente
-                    </div>
-                    <div class="curso-card-horario">
-                        <i class="bi bi-clock" style="font-size:11px;"></i> @c.Horario
-                        <i class="bi bi-geo-alt" style="font-size:11px;"></i> @c.Lugar
-                    </div>
-                    <div class="curso-card-creditos">
-                        <i class="bi bi-journal" style="font-size:11px;"></i> @c.Creditos Créditos
-                    </div>
-                    <div class="curso-card-footer">
-                        @if (c.Cupos <= 5)
+                @foreach (var c in (IEnumerable<ProyectoFinal_AcevedoJoseAndres.Models.Curso>)ViewBag.CursosCarrera)
+                {
+                    <div class="curso-card">
+                        <div class="curso-card-codigo">
+                            <span>@c.Codigo</span>
+                            <i class="bi bi-bookmark" style="font-size:14px; color:#9CA3AF; cursor:pointer;"></i>
+                        </div>
+                        <div class="curso-card-nombre">@c.Nombre</div>
+                        @if (!string.IsNullOrEmpty(c.Descripcion))
                         {
-                            <span class="badge-cupos-bajo">⚠ @c.Cupos cupos libres</span>
+                            <div style="font-size:11px; color:#6B7280; margin-bottom:6px;">@c.Descripcion</div>
                         }
-                        else
+                        <div class="curso-card-creditos">
+                            <i class="bi bi-journal" style="font-size:11px;"></i> @c.Creditos Créditos
+                        </div>
+                        @if (c.SemestreRecomendado.HasValue)
                         {
-                            <span class="badge-cupos-ok">✓ @c.Cupos cupos libres</span>
+                            <div style="font-size:11px; color:#6B7280;">
+                                <i class="bi bi-mortarboard" style="font-size:11px;"></i> Semestre @c.SemestreRecomendado
+                            </div>
                         }
-                        <a href="#" class="ver-todos">Ver detalles</a>
+                        <div class="curso-card-footer">
+                            <a asp-controller="Matricula" asp-action="Tradicional" class="ver-todos">Matricular</a>
+                        </div>
                     </div>
+                }
+            }
+            else
+            {
+                <div class="card-base text-center py-4" style="color:#6B7280; grid-column: 1/-1;">
+                    <i class="bi bi-journal-x" style="font-size:32px; margin-bottom:8px; display:block;"></i>
+                    No hay cursos disponibles para tu carrera en este periodo.
                 </div>
             }
         </div>
@@ -175,8 +182,7 @@
                     <div>
                         <div style="font-size:13px; font-weight:700; margin-bottom:3px;">Fechas Importantes</div>
                         <div style="font-size:12px; color:#6B7280; line-height:1.5;">
-                            Cierre de matrícula regular: <strong>24 de Marzo</strong>.
-                            Matrícula extemporánea hasta el <strong>30 de Marzo</strong>.
+                            Revisa las fechas de cierre de matrícula en el calendario académico.
                         </div>
                     </div>
                 </div>
@@ -202,7 +208,7 @@
                     <div>
                         <div style="font-size:13px; font-weight:700; margin-bottom:3px;">Soporte Técnico</div>
                         <div style="font-size:12px; color:#6B7280; line-height:1.5;">
-                            ¿Problemas con el sistema? Contacta a <strong>soporte@unimatricula.edu</strong> o llámanos al anexo 405.
+                            ¿Problemas con el sistema? Contacta a <strong>soporte@unifide.edu.cr</strong>
                         </div>
                     </div>
                 </div>

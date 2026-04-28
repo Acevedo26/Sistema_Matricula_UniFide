@@ -11,8 +11,8 @@
 <div class="stepper">
     <div class="step-item completado"><div class="step-circulo"><i class="bi bi-check"></i></div><div class="step-label">Selección</div></div>
     <div class="step-item completado"><div class="step-circulo"><i class="bi bi-check"></i></div><div class="step-label">Validación</div></div>
-    <div class="step-item activo"><div class="step-circulo">3</div><div class="step-label">Pago</div></div>
-    <div class="step-item pendiente"><div class="step-circulo">4</div><div class="step-label">Confirmación</div></div>
+    <div class="step-item completado"><div class="step-circulo"><i class="bi bi-check"></i></div><div class="step-label">Confirmación</div></div>
+    <div class="step-item activo"><div class="step-circulo">4</div><div class="step-label">Pago</div></div>
 </div>
 
 <div class="pago-page">
@@ -24,6 +24,8 @@
     <form asp-controller="Matricula" asp-action="Pago" method="post" id="formPago">
         @Html.AntiForgeryToken()
         <input type="hidden" asp-for="MatriculaId" />
+        <!-- Bug #1 fix: hidden input que se actualiza con JS al seleccionar método -->
+        <input type="hidden" asp-for="MetodoPagoSeleccionado" id="hiddenMetodoPago" value="1" />
 
         <div class="pago-grid">
 
@@ -207,10 +209,13 @@
         if (metodo === 'tarjeta') {
             document.getElementById('opcionTarjeta').classList.add('seleccionado');
             document.getElementById('camposTarjeta').style.display = 'block';
+            document.getElementById('hiddenMetodoPago').value = '1'; // TarjetaCredito
         } else if (metodo === 'sinpe') {
             document.getElementById('opcionSinpe').classList.add('seleccionado');
+            document.getElementById('hiddenMetodoPago').value = '2'; // SinpeMovil
         } else {
             document.getElementById('opcionCajas').classList.add('seleccionado');
+            document.getElementById('hiddenMetodoPago').value = '3'; // CajasUniversidad
         }
     }
 

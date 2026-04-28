@@ -5,7 +5,13 @@
 @{
     ViewData["Title"] = "Matrícula Confirmada";
     var fechaPago = DateTime.Now.ToString("dd MMM, yyyy - hh:mm tt");
-    var codigoComprobante = $"PAG-{DateTime.Now.Year}-0014891";
+    var codigoComprobante = $"PAG-{DateTime.Now.Year}-{new Random().Next(10000, 99999)}";
+    var metodoPago = ViewBag.MetodoPago?.ToString() ?? "TarjetaCredito";
+    var ultimosDigitos = ViewBag.UltimosDigitos?.ToString();
+    var totalPagado = ViewBag.TotalPagado?.ToString() ?? "0";
+    var totalCursos = ViewBag.TotalCursos?.ToString() ?? "0";
+    var metodoPagoLabel = metodoPago == "SinpeMovil" ? "SINPE Móvil" :
+                          metodoPago == "CajasUniversidad" ? "Cajas Universidad" : "Tarjeta";
 }
 
 <!-- Barra de confeti decorativa -->
@@ -39,7 +45,9 @@
 
                 <div class="comprobante-fila">
                     <span class="comprobante-fila-label">Estudiante</span>
-                    <span class="comprobante-fila-valor">@User.Identity?.Name?.Split('@')[0] M.</span>
+                    @* BUG 10 CORREGIDO: antes mostraba el email partido ("jose.acevedo M.").
+                       Ahora usa el nombre real guardado en TempData desde el POST de Pago. *@
+                    <span class="comprobante-fila-valor">@ViewBag.NombreEstudiante</span>
                 </div>
                 <div class="comprobante-fila">
                     <span class="comprobante-fila-label">Período Académico</span>
@@ -52,13 +60,20 @@
                 <div class="comprobante-fila">
                     <span class="comprobante-fila-label">Método</span>
                     <span class="comprobante-fila-valor">
-                        <i class="bi bi-credit-card me-1"></i>**** 4242
+                        @if (metodoPago == "TarjetaCredito" && !string.IsNullOrEmpty(ultimosDigitos))
+                        {
+                            <i class="bi bi-credit-card me-1"></i>@($"**** {ultimosDigitos}")
+                        }
+                        else
+                        {
+                            <span>@metodoPagoLabel</span>
+                        }
                     </span>
                 </div>
 
                 <div class="comprobante-total-row">
                     <span class="comprobante-total-label">Total Pagado</span>
-                    <span class="comprobante-total-valor">₡193,000</span>
+                    <span class="comprobante-total-valor">₡@totalPagado</span>
                 </div>
             </div>
         </div>
@@ -82,18 +97,43 @@
 
 @section Scripts {
 <script>
-    // Simula descarga del comprobante
+    @* BUG 15 CORREGIDO: antes el botón solo mostraba un spinner y "Listo!" sin descargar nada.
+       Ahora genera un archivo de texto con los datos reales del comprobante y lo descarga. *@
     function descargarComprobante() {
-        const btn = event.target;
-        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Generando PDF...';
+        const btn = event.currentTarget;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Generando...';
         btn.disabled = true;
+
+        // Construir contenido del comprobante con los datos reales de la vista
+        const contenido = [
+            'COMPROBANTE OFICIAL - UniFidé',
+            '================================',
+            'Estudiante : @ViewBag.NombreEstudiante',
+            'Período    : I Cuatrimestre 2026',
+            'Fecha      : @fechaPago',
+            'Código     : @codigoComprobante',
+            'Método     : @metodoPagoLabel',
+            'Total      : ₡@totalPagado',
+            '================================',
+            'Cursos matriculados: @totalCursos',
+        ].join('\n');
+
+        // Crear blob y disparar descarga
+        const blob = new Blob([contenido], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = '@(codigoComprobante).txt';
+        a.click();
+        URL.revokeObjectURL(url);
+
         setTimeout(() => {
-            btn.innerHTML = '<i class="bi bi-check me-2"></i>¡Listo!';
+            btn.innerHTML = '<i class="bi bi-check me-2"></i>¡Descargado!';
             setTimeout(() => {
                 btn.innerHTML = '<i class="bi bi-download me-2"></i>Descargar comprobante';
                 btn.disabled = false;
             }, 2000);
-        }, 1500);
+        }, 500);
     }
 </script>
 }

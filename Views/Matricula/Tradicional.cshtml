@@ -1,11 +1,11 @@
-@* ============================================================
-   Vista: Views/Matricula/Tradicional.cshtml
-   Descripción: Selección manual de asignaturas con validaciones.
-                Idéntica a la Página 4 del prototipo.
-   ============================================================ *@
+@* Vista: Views/Matricula/Tradicional.cshtml
+   Muestra los cursos de la carrera del estudiante con sus secciones reales
+   (horario, docente, cupos) cargadas desde BD. *@
 
+@model IEnumerable<ProyectoFinal_AcevedoJoseAndres.Models.Curso>
 @{
     ViewData["Title"] = "Selección de Asignaturas";
+    var periodoCodigo = ViewBag.PeriodoCodigo as string ?? "2026-I";
 }
 
 <!-- STEPPER de pasos -->
@@ -20,17 +20,17 @@
     </div>
     <div class="step-item pendiente">
         <div class="step-circulo">3</div>
-        <div class="step-label">Confirmación</div>
+        <div class="step-label">Pago</div>
     </div>
     <div class="step-item pendiente">
         <div class="step-circulo">4</div>
-        <div class="step-label">Pago</div>
+        <div class="step-label">Confirmación</div>
     </div>
 </div>
 
 <div class="seleccion-page pb-5" style="padding-bottom: 80px !important;">
     <h2 style="font-size:22px; font-weight:800; margin-bottom:4px;">Selección de Asignaturas</h2>
-    <p style="font-size:12px; color:#6B7280; margin-bottom:20px;">Periodo Académico 2024-1</p>
+    <p style="font-size:12px; color:#6B7280; margin-bottom:20px;">Periodo Académico @periodoCodigo</p>
 
     <!-- Barra de búsqueda y filtros -->
     <div class="d-flex gap-2 mb-3">
@@ -39,165 +39,118 @@
             <input type="text" class="campo-input campo-input-sin-icono" placeholder="Buscar asignatura (código o nombre)..."
                    style="padding-left:36px; background:#F9FAFB;" id="buscadorCurso" />
         </div>
-        <select class="campo-input campo-input-sin-icono" style="width:160px; padding:8px 12px;">
-            <option>Todas las áreas</option>
-            <option>Ingeniería</option>
-            <option>Humanidades</option>
-            <option>Ciencias</option>
-        </select>
-        <select class="campo-input campo-input-sin-icono" style="width:130px; padding:8px 12px;">
-            <option>Horario</option>
-            <option>Mañana</option>
-            <option>Tarde</option>
-            <option>Noche</option>
-        </select>
     </div>
 
     <div class="seleccion-layout">
 
-        <!-- LISTA DE CURSOS -->
+        <!-- LISTA DE CURSOS desde BD -->
         <div class="lista-cursos-seleccion">
-
-            <!-- Curso normal: BD-202 -->
-            <div class="curso-seleccion-card">
-                <div class="curso-seleccion-header">
-                    <div>
-                        <span style="font-size:11px; font-weight:700; color:#6B7280; margin-right:8px;">BD-202</span>
-                        <span style="font-size:15px; font-weight:700; color:#111827;">Base de Datos</span>
+            @if (!Model.Any())
+            {
+                <div class="card-base text-center py-4" style="color:#6B7280;">
+                    <i class="bi bi-journal-x" style="font-size:32px; margin-bottom:8px; display:block;"></i>
+                    No hay cursos disponibles para tu carrera en este periodo.
+                </div>
+            }
+            @foreach (var curso in Model)
+            {
+                <div class="curso-seleccion-card" data-nombre="@curso.Nombre.ToLower()" data-codigo="@curso.Codigo.ToLower()">
+                    <div class="curso-seleccion-header">
+                        <div>
+                            <span style="font-size:11px; font-weight:700; color:#6B7280; margin-right:8px;">@curso.Codigo</span>
+                            <span style="font-size:15px; font-weight:700; color:#111827;">@curso.Nombre</span>
+                        </div>
                     </div>
-                    <button class="btn-primario" style="width:auto; padding:7px 16px; font-size:13px;"
-                            onclick="agregarCurso('Base de Datos', 3, 'BD', '#4F46E5')">
-                        + Agregar
-                    </button>
-                </div>
-                <div class="d-flex gap-3 text-suave" style="font-size:12px;">
-                    <span><i class="bi bi-person me-1"></i>Prof. Elena Gómez</span>
-                    <span><i class="bi bi-clock me-1"></i>Mar, Jue 14:00 - 16:00</span>
-                    <span><i class="bi bi-geo-alt me-1"></i>Lab C-2</span>
-                </div>
-                <details style="margin-top:8px;">
-                    <summary style="font-size:12px; color:#4F46E5; cursor:pointer;">Ver descripción ↓</summary>
-                    <p style="font-size:12px; color:#6B7280; margin-top:6px; line-height:1.5;">
-                        Fundamentos de bases de datos relacionales, SQL avanzado, modelado de datos y administración básica.
-                    </p>
-                </details>
-            </div>
-
-            <!-- Curso con CONFLICTO: PO-303 -->
-            <div class="curso-seleccion-card conflicto">
-                <div class="conflicto-aviso">
-                    <i class="bi bi-exclamation-triangle-fill"></i>
-                    Conflicto de horario con <a href="#">Cálculo Diferencial (Lun 08:00)</a>
-                </div>
-                <div class="curso-seleccion-header">
-                    <div>
-                        <span style="font-size:11px; font-weight:700; color:#6B7280; margin-right:8px;">PO-303</span>
-                        <span style="font-size:15px; font-weight:700; color:#111827;">Programación Orientada a Objetos</span>
+                    <div class="d-flex gap-3 text-suave" style="font-size:12px;">
+                        <span><i class="bi bi-journal me-1"></i>@curso.Creditos créditos</span>
+                        @if (curso.HorasSemanales > 0)
+                        {
+                            <span><i class="bi bi-clock me-1"></i>@curso.HorasSemanales h/semana</span>
+                        }
+                        @if (curso.SemestreRecomendado.HasValue)
+                        {
+                            <span><i class="bi bi-mortarboard me-1"></i>Semestre @curso.SemestreRecomendado</span>
+                        }
+                        <span><i class="bi bi-currency-dollar me-1"></i>&#8353;@curso.Precio.ToString("N0")</span>
                     </div>
-                    <button class="btn-primario" style="width:auto; padding:7px 16px; font-size:13px; background:#F59E0B;"
-                            onclick="agregarCurso('Prog. OO', 4, 'PO', '#F59E0B')">
-                        + Agregar
-                    </button>
-                </div>
-                <div class="d-flex gap-3 text-suave" style="font-size:12px;">
-                    <span><i class="bi bi-person me-1"></i>Prof. Carlos Ruiz</span>
-                    <span><i class="bi bi-clock me-1"></i>Lun, Mie 08:00 - 10:00</span>
-                </div>
-            </div>
+                    @if (!string.IsNullOrEmpty(curso.Descripcion))
+                    {
+                        <details style="margin-top:8px;">
+                            <summary style="font-size:12px; color:#4F46E5; cursor:pointer;">Ver descripción ↓</summary>
+                            <p style="font-size:12px; color:#6B7280; margin-top:6px; line-height:1.5;">@curso.Descripcion</p>
+                        </details>
+                    }
 
-            <!-- Curso SIN DISPONIBILIDAD: FI-401 -->
-            <div class="curso-seleccion-card no-disponible">
-                <div class="prerequisito-aviso">
-                    <i class="bi bi-lock-fill"></i>
-                    Prerrequisito pendiente: <strong>Física I</strong>
+                    @* Secciones disponibles con horario y docente reales desde BD *@
+                    @if (curso.Secciones != null && curso.Secciones.Any())
+                    {
+                        <div style="margin-top:10px;">
+                            <div style="font-size:11px; font-weight:700; color:#6B7280; text-transform:uppercase; margin-bottom:6px;">Secciones disponibles</div>
+                            @foreach (var seccion in curso.Secciones)
+                            {
+                                var nombreDocente = seccion.Docente?.ApplicationUser?.NombreCompleto ?? "Por asignar";
+                                var cuposLabel = seccion.CuposDisponibles <= 5
+                                    ? $"⚠ {seccion.CuposDisponibles} cupos"
+                                    : $"✓ {seccion.CuposDisponibles} cupos";
+                                var cuposColor = seccion.CuposDisponibles <= 5 ? "#EF4444" : "#10B981";
+                                <div style="display:flex; align-items:center; justify-content:space-between;
+                                            background:#F9FAFB; border:1px solid #E5E7EB; border-radius:8px;
+                                            padding:8px 12px; margin-bottom:6px;">
+                                    <div style="font-size:12px;">
+                                        <span style="font-weight:700;">Sección @seccion.NumeroSeccion</span>
+                                        &nbsp;·&nbsp;
+                                        <i class="bi bi-clock" style="font-size:10px;"></i> @seccion.Dias @seccion.HoraInicio.ToString(@"hh\:mm")-@seccion.HoraFin.ToString(@"hh\:mm")
+                                        &nbsp;·&nbsp;
+                                        <i class="bi bi-person" style="font-size:10px;"></i> @nombreDocente
+                                        &nbsp;·&nbsp;
+                                        <i class="bi bi-geo-alt" style="font-size:10px;"></i> @(seccion.Aula ?? "Virtual")
+                                        &nbsp;·&nbsp;
+                                        <span style="color:@cuposColor; font-weight:600;">@cuposLabel</span>
+                                    </div>
+                                    @if (seccion.CuposDisponibles > 0)
+                                    {
+                                        <button class="btn-primario"
+                                                style="width:auto; padding:5px 14px; font-size:12px;"
+                                                onclick="agregarCurso('@curso.Nombre', @curso.Creditos, '@curso.Codigo.Substring(0, Math.Min(3, curso.Codigo.Length))', '#4F46E5', @curso.Precio, @seccion.Id)">
+                                            + Agregar
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <span style="font-size:11px; color:#EF4444; font-weight:600;">Sin cupos</span>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div style="margin-top:8px; font-size:12px; color:#9CA3AF;">
+                            <i class="bi bi-info-circle me-1"></i>Sin secciones disponibles en este periodo.
+                        </div>
+                    }
                 </div>
-                <div class="curso-seleccion-header">
-                    <div>
-                        <span style="font-size:11px; font-weight:700; color:#6B7280; margin-right:8px;">FI-401</span>
-                        <span style="font-size:15px; font-weight:700; color:#9CA3AF;">Física II</span>
-                    </div>
-                    <button class="btn-secundario" disabled style="opacity:0.5; cursor:not-allowed;">
-                        <i class="bi bi-clock me-1"></i> No Disp.
-                    </button>
-                </div>
-                <div class="d-flex gap-3 text-suave" style="font-size:12px; opacity:0.6;">
-                    <span><i class="bi bi-person me-1"></i>Prof. Ana Torres</span>
-                    <span><i class="bi bi-clock me-1"></i>Vie 10:00 - 13:00</span>
-                </div>
-            </div>
-
-            <!-- Curso normal: MK-105 -->
-            <div class="curso-seleccion-card">
-                <div class="curso-seleccion-header">
-                    <div>
-                        <span style="font-size:11px; font-weight:700; color:#6B7280; margin-right:8px;">MK-105</span>
-                        <span style="font-size:15px; font-weight:700; color:#111827;">Marketing Digital</span>
-                    </div>
-                    <button class="btn-primario" style="width:auto; padding:7px 16px; font-size:13px;"
-                            onclick="agregarCurso('Marketing Digital', 3, 'MK', '#EC4899')">
-                        + Agregar
-                    </button>
-                </div>
-                <div class="d-flex gap-3 text-suave" style="font-size:12px;">
-                    <span><i class="bi bi-person me-1"></i>Prof. Sofia Mendez</span>
-                    <span><i class="bi bi-clock me-1"></i>Vie 15:00 - 18:00</span>
-                    <span><i class="bi bi-laptop me-1"></i>Virtual</span>
-                </div>
-            </div>
+            }
         </div>
 
         <!-- SIDEBAR: Mi Matrícula -->
         <div class="mi-matricula-sidebar" id="sidebarMatricula">
             <div class="mi-matricula-header">
                 <h4>Mi Matrícula</h4>
-                <span class="creditos-badge" id="badgeCreditos">15/21 Créditos</span>
+                <span class="creditos-badge" id="badgeCreditos">0 Créditos</span>
             </div>
 
-            <!-- Lista dinámica de cursos seleccionados -->
             <div id="listaCursosSeleccionados">
-                <div class="matricula-item-curso">
-                    <div class="matricula-item-avatar" style="background:#4F46E5;">CD</div>
-                    <div class="matricula-item-nombre">Cálc. Dif.</div>
-                    <span class="matricula-item-creditos">4 Créditos</span>
-                </div>
-                <div class="matricula-item-curso">
-                    <div class="matricula-item-avatar" style="background:#7C3AED;">BD</div>
-                    <div class="matricula-item-nombre">Base de Datos</div>
-                    <span class="matricula-item-creditos">3 Créditos</span>
-                </div>
-                <div class="matricula-item-curso">
-                    <div class="matricula-item-avatar" style="background:#059669;">PO</div>
-                    <div class="matricula-item-nombre">Prog. OO</div>
-                    <span class="matricula-item-creditos">4 Créditos</span>
-                </div>
-                <div class="matricula-item-curso">
-                    <div class="matricula-item-avatar" style="background:#D97706;">RE</div>
-                    <div class="matricula-item-nombre">Redacción</div>
-                    <span class="matricula-item-creditos">4 Créditos</span>
-                </div>
-            </div>
-
-            <!-- Validaciones -->
-            <div class="validaciones-lista" style="border-top:1px solid #F3F4F6; padding-top:12px; margin-top:8px;">
-                <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:#6B7280; margin-bottom:8px;">
-                    VALIDACIONES
-                </div>
-                <div class="validacion-item ok">
-                    <i class="bi bi-check-circle-fill"></i> Carga mínima alcanzada
-                </div>
-                <div class="validacion-item ok">
-                    <i class="bi bi-check-circle-fill"></i> Sin cruces de horario
-                </div>
-                <div class="validacion-item advertencia">
-                    <i class="bi bi-exclamation-circle-fill"></i> 1 correquisito pendiente
-                </div>
+                <p style="font-size:12px; color:#9CA3AF; text-align:center; padding:12px 0;" id="mensajeVacio">
+                    Agrega cursos para comenzar
+                </p>
             </div>
 
             <!-- Botón continuar -->
-            <a asp-controller="Matricula" asp-action="Verificando"
-               class="btn-primario mt-3" style="font-size:13px; padding:12px;">
+            <button onclick="continuarMatricula()" id="btnContinuar"
+               class="btn-primario mt-3" style="font-size:13px; padding:12px; width:100%; border:none; cursor:pointer;" disabled>
                 Continuar al siguiente paso →
-            </a>
+            </button>
 
             <!-- Soporte -->
             <div class="mt-3 p-2" style="background:#F9FAFB; border-radius:8px; border:1px solid #F3F4F6;">
@@ -213,26 +166,86 @@
 
 @section Scripts {
 <script>
-    // Función para agregar curso al sidebar de matrícula
-    function agregarCurso(nombre, creditos, codigo, color) {
+    // Cursos seleccionados en memoria: incluye SeccionId para persistir en BD
+    let cursosSeleccionados = [];
+    let seccionIdsSeleccionados = [];
+    let totalCreditos = 0;
+
+    // agregarCurso recibe ahora el seccionId real de la BD
+    function agregarCurso(nombre, creditos, codigo, color, precio, seccionId) {
+        // Evitar duplicados por nombre de curso (un curso = una sección)
+        if (cursosSeleccionados.find(c => c.Nombre === nombre)) return;
+
+        cursosSeleccionados.push({ Nombre: nombre, Creditos: creditos, Precio: precio });
+        seccionIdsSeleccionados.push(seccionId);
+        totalCreditos += creditos;
+
         const lista = document.getElementById('listaCursosSeleccionados');
+        const mensajeVacio = document.getElementById('mensajeVacio');
+        if (mensajeVacio) mensajeVacio.remove();
+
         const item = document.createElement('div');
         item.className = 'matricula-item-curso';
+        item.dataset.nombre = nombre;
         item.innerHTML = `
             <div class="matricula-item-avatar" style="background:${color};">${codigo}</div>
             <div class="matricula-item-nombre">${nombre}</div>
-            <span class="matricula-item-creditos">${creditos} Créditos</span>
+            <span class="matricula-item-creditos">${creditos} Cr.</span>
+            <button onclick="quitarCurso('${nombre}', ${creditos}, ${seccionId}, this)"
+                    style="background:none;border:none;cursor:pointer;color:#EF4444;font-size:14px;padding:0 4px;">
+                <i class="bi bi-x"></i>
+            </button>
         `;
         lista.appendChild(item);
+
+        document.getElementById('badgeCreditos').textContent = totalCreditos + ' Créditos';
+        document.getElementById('btnContinuar').disabled = false;
+    }
+
+    function quitarCurso(nombre, creditos, seccionId, btn) {
+        cursosSeleccionados = cursosSeleccionados.filter(c => c.Nombre !== nombre);
+        seccionIdsSeleccionados = seccionIdsSeleccionados.filter(id => id !== seccionId);
+        totalCreditos -= creditos;
+        btn.closest('.matricula-item-curso').remove();
+        document.getElementById('badgeCreditos').textContent = totalCreditos + ' Créditos';
+
+        if (cursosSeleccionados.length === 0) {
+            document.getElementById('btnContinuar').disabled = true;
+            const lista = document.getElementById('listaCursosSeleccionados');
+            lista.innerHTML = '<p style="font-size:12px; color:#9CA3AF; text-align:center; padding:12px 0;" id="mensajeVacio">Agrega cursos para comenzar</p>';
+        }
+    }
+
+    function continuarMatricula() {
+        if (cursosSeleccionados.length === 0) return;
+
+        // Enviar cursos Y seccionIds al servidor para persistir en BD
+        fetch('/Matricula/GuardarSeleccion', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value ?? ''
+            },
+            body: JSON.stringify({
+                Cursos: cursosSeleccionados,
+                SeccionIds: seccionIdsSeleccionados
+            })
+        }).then(r => {
+            if (r.ok) window.location.href = '/Matricula/Verificando';
+        }).catch(() => {
+            window.location.href = '/Matricula/Verificando';
+        });
     }
 
     // Búsqueda de cursos en tiempo real
     document.getElementById('buscadorCurso').addEventListener('input', function() {
         const termino = this.value.toLowerCase();
         document.querySelectorAll('.curso-seleccion-card').forEach(card => {
-            const nombre = card.querySelector('.curso-seleccion-header span:last-child')?.textContent.toLowerCase() || '';
-            card.style.display = nombre.includes(termino) ? '' : 'none';
+            const nombre = card.dataset.nombre || '';
+            const codigo = card.dataset.codigo || '';
+            card.style.display = (nombre.includes(termino) || codigo.includes(termino)) ? '' : 'none';
         });
     });
 </script>
+@Html.AntiForgeryToken()
 }
