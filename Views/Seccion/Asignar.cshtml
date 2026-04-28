@@ -1,0 +1,140 @@
+@model ProyectoFinal_AcevedoJoseAndres.ViewModels.AsignacionDocenteViewModel
+@{
+    ViewData["Title"] = "Asignar Docente a Sección";
+    Layout = "_LayoutAdmin";
+}
+
+<div style="padding:28px; max-width:720px;">
+    <div class="d-flex align-items-center gap-3 mb-4">
+        <a asp-controller="Seccion" asp-action="Lista" class="btn-secundario" style="padding:8px 12px;">
+            <i class="bi bi-arrow-left"></i>
+        </a>
+        <div>
+            <h1 style="font-size:22px; font-weight:800; margin:0;">Asignar Docente a Sección</h1>
+            <p style="font-size:12px; color:#6B7280; margin:0;">Configura horario, aula y cupo para la sección (HU-010)</p>
+        </div>
+    </div>
+
+    <div class="card-base">
+        <form asp-controller="Seccion" asp-action="Asignar" method="post">
+            @Html.AntiForgeryToken()
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="campo-grupo">
+                        <label class="campo-label">Curso <span style="color:#EF4444;">*</span></label>
+                        <select asp-for="CursoId" class="campo-input campo-input-sin-icono"
+                                asp-items="@(new SelectList(Model.CursosDisponibles, "Id", "Nombre", Model.CursoId))">
+                            <option value="">-- Seleccionar curso --</option>
+                        </select>
+                        <span asp-validation-for="CursoId" style="color:#EF4444; font-size:11px;"></span>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="campo-grupo">
+                        <label class="campo-label">Docente <span style="color:#EF4444;">*</span></label>
+                        <select asp-for="DocenteId" class="campo-input campo-input-sin-icono"
+                                asp-items="@(new SelectList(Model.DocentesDisponibles, "Id", "ApplicationUser.NombreCompleto"))">
+                            <option value="">-- Seleccionar docente --</option>
+                        </select>
+                        <span asp-validation-for="DocenteId" style="color:#EF4444; font-size:11px;"></span>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="campo-grupo">
+                        <label class="campo-label">Periodo Académico <span style="color:#EF4444;">*</span></label>
+                        <select asp-for="PeriodoAcademicoId" class="campo-input campo-input-sin-icono"
+                                asp-items="@(new SelectList(Model.PeriodosDisponibles, "Id", "Nombre"))">
+                            <option value="">-- Seleccionar periodo --</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="campo-grupo">
+                        <label class="campo-label">Sección <span style="color:#EF4444;">*</span></label>
+                        <div class="campo-input-wrapper">
+                            <i class="bi bi-hash campo-icono"></i>
+                            <input asp-for="NumeroSeccion" class="campo-input" placeholder="01" maxlength="5" />
+                        </div>
+                        <span asp-validation-for="NumeroSeccion" style="color:#EF4444; font-size:11px;"></span>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="campo-grupo">
+                        <label class="campo-label">Cupo Máximo</label>
+                        <div class="campo-input-wrapper">
+                            <i class="bi bi-people campo-icono"></i>
+                            <input asp-for="CupoMaximo" type="number" min="1" max="500" class="campo-input" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="campo-grupo">
+                        <label class="campo-label">Días <span style="color:#EF4444;">*</span></label>
+                        <div class="campo-input-wrapper">
+                            <i class="bi bi-calendar-week campo-icono"></i>
+                            <input asp-for="Dias" class="campo-input" placeholder="Lun/Mie" />
+                        </div>
+                        <span asp-validation-for="Dias" style="color:#EF4444; font-size:11px;"></span>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="campo-grupo">
+                        <label class="campo-label">Hora Inicio <span style="color:#EF4444;">*</span></label>
+                        <div class="campo-input-wrapper">
+                            <i class="bi bi-clock campo-icono"></i>
+                            <input asp-for="HoraInicio" type="time" class="campo-input" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="campo-grupo">
+                        <label class="campo-label">Hora Fin <span style="color:#EF4444;">*</span></label>
+                        <div class="campo-input-wrapper">
+                            <i class="bi bi-clock-fill campo-icono"></i>
+                            <input asp-for="HoraFin" type="time" class="campo-input" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="campo-grupo">
+                        <label class="campo-label">Aula</label>
+                        <div class="campo-input-wrapper">
+                            <i class="bi bi-building campo-icono"></i>
+                            <input asp-for="Aula" class="campo-input" placeholder="A-101" maxlength="50" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="campo-grupo">
+                        <label class="campo-label">Modalidad</label>
+                        <select asp-for="Modalidad" class="campo-input campo-input-sin-icono"
+                                asp-items="Html.GetEnumSelectList<ProyectoFinal_AcevedoJoseAndres.Models.ModalidadCarrera>()">
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div asp-validation-summary="ModelOnly" style="color:#EF4444; font-size:13px; margin-top:12px;"></div>
+
+            <div class="d-flex gap-3 mt-4 pt-3" style="border-top:1px solid #F3F4F6;">
+                <button type="submit" class="btn-primario" style="width:auto; padding:11px 28px;">
+                    <i class="bi bi-check-lg me-2"></i>Guardar Asignación
+                </button>
+                <a asp-controller="Seccion" asp-action="Lista" class="btn-secundario">Ver Secciones</a>
+                <a asp-controller="Curso" asp-action="Index" class="btn-secundario">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts { @await Html.PartialAsync("_ValidationScriptsPartial") }

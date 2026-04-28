@@ -1,0 +1,73 @@
+@using ProyectoFinal_AcevedoJoseAndres.Models
+@model IEnumerable<SeccionCurso>
+@{
+    ViewData["Title"] = "Secciones Asignadas";
+    Layout = "_LayoutAdmin";
+}
+
+<div style="padding:28px;">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 style="font-size:22px; font-weight:800; margin-bottom:3px;">Secciones de Cursos</h1>
+            <p style="font-size:12px; color:#6B7280; margin:0;">Docentes asignados por sección y periodo</p>
+        </div>
+        <a asp-controller="Seccion" asp-action="Asignar" class="btn-primario" style="width:auto; padding:10px 20px;">
+            <i class="bi bi-plus-lg me-2"></i>Nueva Asignación
+        </a>
+    </div>
+
+    <div class="card-base p-0" style="overflow:hidden;">
+        <table class="tabla-admin">
+            <thead>
+                <tr>
+                    <th>SECCIÓN</th>
+                    <th>CURSO</th>
+                    <th>CARRERA</th>
+                    <th>DOCENTE</th>
+                    <th>HORARIO</th>
+                    <th>AULA</th>
+                    <th>CUPOS</th>
+                    <th>PERIODO</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var s in Model)
+                {
+                    <tr>
+                        <td>
+                            <span style="font-weight:700; color:#4F46E5; font-family:monospace;">
+                                @(s.Curso?.Codigo)-@s.NumeroSeccion
+                            </span>
+                        </td>
+                        <td style="font-weight:600;">@(s.Curso?.Nombre ?? "—")</td>
+                        <td style="font-size:12px; color:#6B7280;">@(s.Curso?.Carrera?.Nombre ?? "—")</td>
+                        <td>@(s.Docente?.ApplicationUser?.NombreCompleto ?? "—")</td>
+                        <td style="font-size:12px; color:#6B7280;">
+                            @s.Dias<br />
+                            <span style="font-size:11px;">@s.HoraInicio.ToString(@"hh\:mm") - @s.HoraFin.ToString(@"hh\:mm")</span>
+                        </td>
+                        <td style="color:#6B7280;">@(s.Aula ?? "—")</td>
+                        <td>
+                            <span class="creditos-badge" style="font-size:11px;">
+                                @s.CuposDisponibles / @s.CupoMaximo
+                            </span>
+                        </td>
+                        <td style="font-size:12px; color:#6B7280;">@(s.PeriodoAcademico?.Codigo ?? "—")</td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="8" class="text-center py-5" style="color:#9CA3AF;">
+                            <i class="bi bi-person-badge" style="font-size:32px; display:block; margin-bottom:8px;"></i>
+                            No hay secciones asignadas.
+                            <a asp-controller="Seccion" asp-action="Asignar" style="color:#4F46E5; font-weight:600;">
+                                Crear la primera
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

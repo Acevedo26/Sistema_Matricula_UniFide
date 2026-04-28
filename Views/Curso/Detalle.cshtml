@@ -1,0 +1,188 @@
+@model ProyectoFinal_AcevedoJoseAndres.Models.Curso
+@{
+    ViewData["Title"] = Model.Nombre;
+    Layout = "_Layout";
+}
+
+<div class="container">
+    <h2>@Model.Nombre</h2>
+    <p class="text-muted">@Model.Codigo</p>
+
+    <div class="curso-detalle">
+        <div class="curso-info">
+            <h4>Información General</h4>
+            
+            <div class="info-grid">
+                <div class="info-item">
+                    <label>Créditos:</label>
+                    <span>@Model.Creditos</span>
+                </div>
+                <div class="info-item">
+                    <label>Horas Semanales:</label>
+                    <span>@Model.HorasSemanales</span>
+                </div>
+                <div class="info-item">
+                    <label>Semestre Recomendado:</label>
+                    <span>@Model.SemestreRecomendado</span>
+                </div>
+                <div class="info-item">
+                    <label>Precio:</label>
+                    <span>₡@Model.Precio.ToString("N2")</span>
+                </div>
+                <div class="info-item">
+                    <label>Carrera:</label>
+                    <span>@Model.Carrera?.Nombre</span>
+                </div>
+                <div class="info-item">
+                    <label>Estado:</label>
+                    <span class="badge @(Model.EstaActivo ? "badge-success" : "badge-danger")">
+                        @(Model.EstaActivo ? "Activo" : "Inactivo")
+                    </span>
+                </div>
+            </div>
+
+            <div class="descripcion">
+                <label>Descripción:</label>
+                <p>@Model.Descripcion</p>
+            </div>
+        </div>
+
+        <div class="curso-prerequisitos">
+            <h4>Prerrequisitos</h4>
+            @if (Model.Prerequisitos.Any())
+            {
+                <ul>
+                    @foreach (var prereq in Model.Prerequisitos)
+                    {
+                        <li>
+                            @prereq.CursoPrerequisido?.Codigo - @prereq.CursoPrerequisido?.Nombre
+                            <span class="text-muted">(nota mínima: @prereq.NotaMinimaRequerida)</span>
+                        </li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <p class="text-muted">No tiene prerrequisitos</p>
+            }
+        </div>
+
+        <div class="curso-secciones">
+            <h4>Secciones Disponibles</h4>
+            @if (Model.Secciones.Any())
+            {
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Sección</th>
+                            <th>Docente</th>
+                            <th>Días</th>
+                            <th>Horario</th>
+                            <th>Aula</th>
+                            <th>Cupo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var seccion in Model.Secciones.Where(s => s.EstaActiva))
+                        {
+                            <tr>
+                                <td>@seccion.NumeroSeccion</td>
+                                <td>@seccion.Docente?.ApplicationUser?.NombreCompleto</td>
+                                <td>@seccion.Dias</td>
+                                <td>@seccion.HoraInicio.ToString("hh\\:mm") - @seccion.HoraFin.ToString("hh\\:mm")</td>
+                                <td>@seccion.Aula</td>
+                                <td>
+                                    <span class="@(seccion.CuposDisponibles > 0 ? "text-success" : "text-danger")">
+                                        @seccion.CuposDisponibles / @seccion.CupoMaximo
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <p class="text-muted">No hay secciones disponibles para el período actual</p>
+            }
+        </div>
+
+        <div class="curso-acciones">
+            @if (User.IsInRole("Estudiante"))
+            {
+                <button class="btn btn-primary" disabled>Agregar a Matrícula</button>
+            }
+            else if (User.IsInRole("Administrador"))
+            {
+                <a asp-controller="Curso" asp-action="Editar" asp-route-id="@Model.Id" class="btn btn-primary">Editar</a>
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+    .curso-detalle {
+        background: white;
+        padding: 24px;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        max-width: 800px;
+    }
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+    .info-item {
+        display: flex;
+        flex-direction: column;
+    }
+    .info-item label {
+        font-weight: 600;
+        color: #666;
+        font-size: 14px;
+    }
+    .info-item span {
+        color: #333;
+    }
+    .descripcion {
+        margin: 24px 0;
+    }
+    .descripcion label {
+        font-weight: 600;
+        color: #666;
+    }
+    .descripcion p {
+        margin-top: 8px;
+        color: #333;
+    }
+    h4 {
+        margin: 24px 0 16px;
+        color: #333;
+    }
+    .badge {
+        padding: 4px 8px;
+        border-radius: 4px;
+    }
+    .badge-success {
+        background: #d4edda;
+        color: #155724;
+    }
+    .badge-danger {
+        background: #f8d7da;
+        color: #721c24;
+    }
+    .text-success { color: #28a745; }
+    .text-danger { color: #dc3545; }
+    .btn {
+        padding: 10px 20px;
+        border-radius: 6px;
+        text-decoration: none;
+        font-weight: 500;
+    }
+    .btn-primary {
+        background: #4F46E5;
+        color: white;
+    }
+</style>
