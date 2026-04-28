@@ -31,37 +31,59 @@
             </div>
 
             <ul class="unifide-navbar-menu">
-                <li>
-                    <a asp-controller="Inicio" asp-action="Index"
-                       class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Inicio" ? "active" : "")">
-                        Inicio
-                    </a>
-                </li>
-                <li>
-                    <a href="#" class="">Mi Historial</a>
-                </li>
-                <li>
-                    <a href="#" class="">Pagos</a>
-                </li>
-                <li>
-                    <a href="#" class="">Ayuda</a>
-                </li>
+                @if (User.IsInRole("Docente"))
+                {
+                    @* Menú exclusivo para docentes *@
+                    <li>
+                        <a asp-controller="Docente" asp-action="Index"
+                           class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Docente" && ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")">
+                            Mis Secciones
+                        </a>
+                    </li>
+                }
+                else
+                {
+                    @* Menú para estudiantes *@
+                    <li>
+                        <a asp-controller="Inicio" asp-action="Index"
+                           class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Inicio" ? "active" : "")">
+                            Inicio
+                        </a>
+                    </li>
+                    <li>
+                        <a asp-controller="Perfil" asp-action="Historial"
+                           class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Perfil" && ViewContext.RouteData.Values["action"]?.ToString() == "Historial" ? "active" : "")">
+                            Mi Historial
+                        </a>
+                    </li>
+                    <li>
+                        <a asp-controller="Matricula" asp-action="Index"
+                           class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Matricula" ? "active" : "")">
+                            Matrícula
+                        </a>
+                    </li>
+                }
             </ul>
 
             <div class="unifide-navbar-user">
                 <div class="unifide-user-info">
                     <span class="unifide-user-name">@User.Identity.Name?.Split('@')[0]</span>
                     <span class="unifide-user-role">
-                        @(User.IsInRole("Administrador") ? "Administradora" :
-                          User.IsInRole("Docente") ? "Docente" : "Ingeniería de Software")
+                        @(User.IsInRole("Administrador") ? "Administrador" :
+                          User.IsInRole("Docente") ? "Docente" : "Estudiante")
                     </span>
                 </div>
-                <div class="unifide-user-avatar">
+                @* Avatar como enlace al perfil según el rol *@
+                <a asp-controller="@(User.IsInRole("Docente") ? "Docente" : "Perfil")" asp-action="@(User.IsInRole("Docente") ? "Perfil" : "Index")"
+                   class="unifide-user-avatar"
+                   title="Mi Perfil"
+                   style="text-decoration:none; display:block;
+                          @(ViewContext.RouteData.Values["controller"]?.ToString() == "Perfil" || ViewContext.RouteData.Values["controller"]?.ToString() == "Docente" ? "outline:2px solid #4F46E5; border-radius:50%;" : "")">
                     <img src="https://ui-avatars.com/api/?name=@Uri.EscapeDataString(User.Identity.Name ?? "U")&background=4F46E5&color=fff&size=40"
-                         alt="Foto de perfil" />
-                </div>
-                <!-- Dropdown de cierre de sesión -->
-                <div class="dropdown">
+                         alt="Mi Perfil" />
+                </a>
+                <!-- Botón cerrar sesión -->
+                <div>
                     <form asp-controller="Cuenta" asp-action="Logout" method="post" style="margin:0;">
                         @Html.AntiForgeryToken()
                         <button type="submit"

@@ -2908,3 +2908,28 @@ body {
 .req-item.cumplido i {
     color: #10B981;
 }
+
+/* BUG 11 CORREGIDO: clases semánticas para el botón toggle de estado */
+.btn-accion-toggle-on {
+    color: #D97706;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 5px 7px;
+    border-radius: 6px;
+    font-size: 14px;
+    transition: all 0.15s;
+}
+.btn-accion-toggle-on:hover { background: #FEF3C7; }
+
+.btn-accion-toggle-off {
+    color: #10B981;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 5px 7px;
+    border-radius: 6px;
+    font-size: 14px;
+    transition: all 0.15s;
+}
+.btn-accion-toggle-off:hover { background: #D1FAE5; }

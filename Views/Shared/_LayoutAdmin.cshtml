@@ -33,14 +33,16 @@
 
         <div class="admin-nav-seccion">PRINCIPAL</div>
         <a asp-controller="Admin" asp-action="Dashboard"
-           class="admin-nav-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Admin" ? "activo" : "")">
+           class="admin-nav-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Admin" && ViewContext.RouteData.Values["action"]?.ToString() == "Dashboard" ? "activo" : "")">
             <i class="bi bi-speedometer2"></i> Dashboard
         </a>
-        <a href="#" class="admin-nav-item">
+        <a asp-controller="Admin" asp-action="Estudiantes"
+           class="admin-nav-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Admin" && ViewContext.RouteData.Values["action"]?.ToString() == "Estudiantes" ? "activo" : "")">
             <i class="bi bi-people"></i> Estudiantes
         </a>
-        <a href="#" class="admin-nav-item">
-            <i class="bi bi-person-badge"></i> Docentes
+        <a asp-controller="Seccion" asp-action="Asignar"
+           class="admin-nav-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Seccion" ? "activo" : "")">
+            <i class="bi bi-person-badge"></i> Docentes / Secciones
         </a>
         <a asp-controller="Curso" asp-action="Index"
            class="admin-nav-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Curso" ? "activo" : "")">
@@ -52,25 +54,38 @@
         </a>
 
         <div class="admin-nav-seccion">MATRÍCULA</div>
-        <a href="#" class="admin-nav-item">
+        <a asp-controller="Admin" asp-action="MatriculasActivas"
+           class="admin-nav-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Admin" && ViewContext.RouteData.Values["action"]?.ToString() == "MatriculasActivas" ? "activo" : "")">
             <i class="bi bi-credit-card"></i> Matrículas activas
         </a>
-        <a href="#" class="admin-nav-item">
+        <a asp-controller="Periodo" asp-action="Index"
+           class="admin-nav-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Periodo" ? "activo" : "")">
             <i class="bi bi-calendar3"></i> Periodos
+        </a>
+        <a asp-controller="Solicitud" asp-action="Index"
+           class="admin-nav-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Solicitud" ? "activo" : "")">
+            <i class="bi bi-inbox"></i> Solicitudes
         </a>
 
         <div class="admin-nav-seccion">REPORTES Y IA</div>
-        <a href="#" class="admin-nav-item">
-            <i class="bi bi-bar-chart-line"></i> Analíticas IA
+        <a asp-controller="Reporte" asp-action="Index"
+           class="admin-nav-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Reporte" ? "activo" : "")">
+            <i class="bi bi-bar-chart-line"></i> Reportes
         </a>
 
             <div class="admin-sidebar-footer" style="flex-direction:column; align-items:stretch; gap:10px;">
                 <div style="display:flex; align-items:center; gap:10px;">
                     <img src="https://ui-avatars.com/api/?name=@Uri.EscapeDataString(User.Identity?.Name ?? "Admin")&background=4F46E5&color=fff&size=34" alt="Admin" />
-                    <div>
+                    <div style="flex:1; min-width:0;">
                         <div class="nombre">@User.Identity?.Name?.Split('@')[0]</div>
                         <div class="rol">Administrador</div>
                     </div>
+                    @* Enlace al perfil del admin *@
+                    <a asp-controller="Admin" asp-action="PerfilAdmin"
+                       style="color:rgba(255,255,255,0.5); font-size:16px; text-decoration:none; flex-shrink:0;"
+                       title="Mi Perfil">
+                        <i class="bi bi-person-circle"></i>
+                    </a>
                 </div>
                 <form asp-controller="Cuenta" asp-action="Logout" method="post">
                     @Html.AntiForgeryToken()

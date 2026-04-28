@@ -31,22 +31,37 @@
 
         <!-- Tarjeta de acción: matrícula en curso -->
         <div class="card-accion-matricula">
-            <div class="alerta-titulo">
-                <i class="bi bi-exclamation-triangle-fill"></i>
-                Acción requerida
-            </div>
-            <h3>Matrícula en curso</h3>
-            <p>Tu proceso está incompleto.</p>
+            @if (Model.PagoRealizado)
+            {
+                <div class="alerta-titulo" style="color:#10B981;">
+                    <i class="bi bi-check-circle-fill"></i>
+                    Matrícula completada
+                </div>
+                <h3>Matrícula confirmada</h3>
+                <p>Tu proceso de matrícula está completo.</p>
+            }
+            else
+            {
+                <div class="alerta-titulo">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                    @(Model.PorcentajeProgreso == 0 ? "Pendiente" : "Acción requerida")
+                </div>
+                <h3>@(Model.PorcentajeProgreso == 0 ? "Inicia tu matrícula" : "Matrícula en curso")</h3>
+                <p>@(Model.PorcentajeProgreso == 0 ? "Aún no has comenzado el proceso." : "Tu proceso está incompleto.")</p>
+            }
             <div class="progress-bar-wrapper">
-                <div class="progress-bar-fill" style="width: @Model.PorcentajeProgreso%"></div>
+                <div class="progress-bar-fill" style="width:@Model.PorcentajeProgreso%"></div>
             </div>
             <div class="progress-label">
                 <span>Progreso</span>
                 <span>@Model.PorcentajeProgreso%</span>
             </div>
-            <a asp-controller="Matricula" asp-action="Index" class="btn-primario" style="font-size:13px; padding:10px 16px;">
-                Ir a matricularme →
-            </a>
+            @if (!Model.PagoRealizado)
+            {
+                <a asp-controller="Matricula" asp-action="Index" class="btn-primario" style="font-size:13px; padding:10px 16px;">
+                    @(Model.PorcentajeProgreso == 0 ? "Comenzar matrícula →" : "Continuar matrícula →")
+                </a>
+            }
         </div>
     </div>
 
@@ -83,39 +98,74 @@
 
         <!-- COLUMNA IZQUIERDA -->
         <div>
-            <!-- Progreso de matrícula (paso a paso) -->
+            <!-- Progreso de matrícula (paso a paso) con datos reales del modelo -->
             <div class="card-progreso mb-4">
                 <div class="card-progreso-header">
                     <h3>Mi progreso de matrícula</h3>
-                    <span class="badge-paso">Paso @Model.PasoActualMatricula de 5</span>
+                    <span class="badge-paso">Paso @Model.PasoActualMatricula de 4</span>
                 </div>
 
-                <!-- Barra de progreso -->
+                <!-- Barra de progreso real -->
                 <div class="progress-bar-wrapper mb-3">
-                    <div class="progress-bar-fill" style="width:80%"></div>
+                    <div class="progress-bar-fill" style="width:@Model.PorcentajeProgreso%"></div>
                 </div>
                 <div class="d-flex justify-content-between mb-3" style="font-size:12px; color:#6B7280;">
                     <span>Completado</span>
-                    <span style="color:#4F46E5; font-weight:700;">80%</span>
+                    <span style="color:#4F46E5; font-weight:700;">@Model.PorcentajeProgreso%</span>
                 </div>
 
-                <!-- Pasos individuales -->
+                <!-- Paso 1: Datos Personales -->
                 <div class="paso-item">
-                    <div class="paso-icono completado"><i class="bi bi-check"></i></div>
-                    <span class="paso-texto completado">Datos Personales</span>
+                    <div class="paso-icono @(Model.DatosPersonalesCompletos ? "completado" : "pendiente")">
+                        @if (Model.DatosPersonalesCompletos) { <i class="bi bi-check"></i> } else { <span>1</span> }
+                    </div>
+                    <span class="paso-texto @(Model.DatosPersonalesCompletos ? "completado" : "")">
+                        Datos Personales
+                    </span>
                 </div>
+
+                <!-- Paso 2: Selección de Cursos -->
                 <div class="paso-item">
-                    <div class="paso-icono completado"><i class="bi bi-check"></i></div>
-                    <span class="paso-texto completado">Selección de Cursos</span>
+                    <div class="paso-icono @(Model.SeleccionCursosCompleta ? "completado" : Model.DatosPersonalesCompletos ? "activo" : "pendiente")">
+                        @if (Model.SeleccionCursosCompleta) { <i class="bi bi-check"></i> }
+                        else if (Model.DatosPersonalesCompletos) { <i class="bi bi-circle-fill" style="font-size:8px;"></i> }
+                        else { <span>2</span> }
+                    </div>
+                    <span class="paso-texto @(Model.SeleccionCursosCompleta ? "completado" : Model.DatosPersonalesCompletos ? "activo" : "")">
+                        Selección de Cursos
+                    </span>
+                    @if (!Model.SeleccionCursosCompleta && Model.DatosPersonalesCompletos)
+                    {
+                        <a asp-controller="Matricula" asp-action="Tradicional" class="paso-accion">Seleccionar</a>
+                    }
                 </div>
+
+                <!-- Paso 3: Validación -->
                 <div class="paso-item">
-                    <div class="paso-icono completado"><i class="bi bi-check"></i></div>
-                    <span class="paso-texto completado">Validación de Prerrequisitos</span>
+                    <div class="paso-icono @(Model.ValidacionPrerequisitosCompleta ? "completado" : Model.SeleccionCursosCompleta ? "activo" : "pendiente")">
+                        @if (Model.ValidacionPrerequisitosCompleta) { <i class="bi bi-check"></i> }
+                        else if (Model.SeleccionCursosCompleta) { <i class="bi bi-circle-fill" style="font-size:8px;"></i> }
+                        else { <span>3</span> }
+                    </div>
+                    <span class="paso-texto @(Model.ValidacionPrerequisitosCompleta ? "completado" : Model.SeleccionCursosCompleta ? "activo" : "")">
+                        Validación
+                    </span>
                 </div>
+
+                <!-- Paso 4: Pago -->
                 <div class="paso-item">
-                    <div class="paso-icono activo"><i class="bi bi-circle-fill" style="font-size:8px;"></i></div>
-                    <span class="paso-texto activo">Pago de Matrícula</span>
-                    <a asp-controller="Matricula" asp-action="Pago" class="paso-accion">Pagar ahora</a>
+                    <div class="paso-icono @(Model.PagoRealizado ? "completado" : Model.ValidacionPrerequisitosCompleta ? "activo" : "pendiente")">
+                        @if (Model.PagoRealizado) { <i class="bi bi-check"></i> }
+                        else if (Model.ValidacionPrerequisitosCompleta) { <i class="bi bi-circle-fill" style="font-size:8px;"></i> }
+                        else { <span>4</span> }
+                    </div>
+                    <span class="paso-texto @(Model.PagoRealizado ? "completado" : Model.ValidacionPrerequisitosCompleta ? "activo" : "")">
+                        Pago de Matrícula
+                    </span>
+                    @if (!Model.PagoRealizado && Model.ValidacionPrerequisitosCompleta)
+                    {
+                        <a asp-controller="Matricula" asp-action="Index" class="paso-accion">Ir a matrícula</a>
+                    }
                 </div>
             </div>
 
@@ -123,7 +173,9 @@
             <div class="card-base">
                 <div class="section-titulo">
                     <h3>Mis cursos este semestre</h3>
-                    <a href="#" class="ver-todos">Ver todos</a>
+                    @* BUG 8 CORREGIDO: el enlace apuntaba a "#" sin destino real.
+                       Ahora redirige al catálogo de matrícula del estudiante. *@
+                    <a asp-controller="Matricula" asp-action="Index" class="ver-todos">Ver todos</a>
                 </div>
 
                 <div class="cursos-semestre-lista">
@@ -182,7 +234,7 @@
             <div class="card-horario-hoy">
                 <div class="horario-header">
                     <h4>Horario Hoy</h4>
-                    <span class="horario-fecha">27 Ago</span>
+                    <span class="horario-fecha">@DateTime.Now.ToString("dd MMM")</span>
                 </div>
 
                 @foreach (var evento in Model.HorarioHoy)
@@ -211,28 +263,37 @@
                 }
             </div>
 
-            <!-- Logros -->
+            <!-- Logros calculados desde datos reales del estudiante -->
             <div class="card-logros">
                 <div class="section-titulo">
                     <h4 style="font-size:14px; font-weight:700;">Logros</h4>
-                    <a href="#" class="ver-todos">Ver todo</a>
                 </div>
                 <div class="logros-grid">
-                    <div class="logro-item activo">
-                        <div class="logro-icono">🏆</div>
-                        <div class="logro-nombre">Honor</div>
+                    @{
+                        // Logro 1: Primer semestre completado (tiene créditos aprobados)
+                        bool logroPrimerSemestre = Model.CreditosAprobados > 0;
+                        // Logro 2: Buen promedio (GPA >= 3.5)
+                        bool logroBuenPromedio = Model.Promedio >= 3.5m;
+                        // Logro 3: Matrícula completada este periodo
+                        bool logroMatriculado = Model.PagoRealizado;
+                        // Logro 4: Muchos créditos (>= 60)
+                        bool logroCreditosAltos = Model.CreditosAprobados >= 60;
+                    }
+                    <div class="logro-item @(logroPrimerSemestre ? "activo" : "bloqueado")">
+                        <div class="logro-icono">@(logroPrimerSemestre ? "🎓" : "🔒")</div>
+                        <div class="logro-nombre">Inicio</div>
                     </div>
-                    <div class="logro-item activo">
-                        <div class="logro-icono">🥇</div>
-                        <div class="logro-nombre">Top 10%</div>
+                    <div class="logro-item @(logroBuenPromedio ? "activo" : "bloqueado")">
+                        <div class="logro-icono">@(logroBuenPromedio ? "⭐" : "🔒")</div>
+                        <div class="logro-nombre">Destacado</div>
                     </div>
-                    <div class="logro-item bloqueado">
-                        <div class="logro-icono">🔒</div>
-                        <div class="logro-nombre">Investigador</div>
+                    <div class="logro-item @(logroMatriculado ? "activo" : "bloqueado")">
+                        <div class="logro-icono">@(logroMatriculado ? "✅" : "🔒")</div>
+                        <div class="logro-nombre">Matriculado</div>
                     </div>
-                    <div class="logro-item bloqueado">
-                        <div class="logro-icono">🔒</div>
-                        <div class="logro-nombre">Mentor</div>
+                    <div class="logro-item @(logroCreditosAltos ? "activo" : "bloqueado")">
+                        <div class="logro-icono">@(logroCreditosAltos ? "🏆" : "🔒")</div>
+                        <div class="logro-nombre">Avanzado</div>
                     </div>
                 </div>
             </div>
