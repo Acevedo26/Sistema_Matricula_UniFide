@@ -61,15 +61,16 @@
                         <td style="text-align:center;">
                             <a asp-controller="Carrera" asp-action="Editar" asp-route-id="@c.Id"
                                class="btn-accion editar" title="Editar"><i class="bi bi-pencil"></i></a>
-                            <form asp-controller="Carrera" asp-action="CambiarEstado" method="post" style="display:inline;">
-                                <a asp-controller="Carrera" asp-action="Eliminar" asp-route-id="@c.Id"
-                                       class="btn-accion eliminar" title="Eliminar">
-                                    <i class="bi bi-trash"> </i>
-                                </a>
+                            <a asp-controller="Carrera" asp-action="Eliminar" asp-route-id="@c.Id"
+                               class="btn-accion eliminar" title="Eliminar" style="margin-left:4px;">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                            <form asp-controller="Carrera" asp-action="CambiarEstado" method="post" style="display:inline; margin-left:4px;">
                                 @Html.AntiForgeryToken()
                                 <input type="hidden" name="id" value="@c.Id" />
                                 <input type="hidden" name="nuevoEstado" value="@(!c.EstaActiva).ToString().ToLower()" />
-                                <button type="submit" class="btn-accion @(c.EstaActiva ? "eliminar" : "editar")"
+                                <button type="submit"
+                                        class="btn-accion @(c.EstaActiva ? "btn-accion-toggle-on" : "btn-accion-toggle-off")"
                                         title="@(c.EstaActiva ? "Desactivar" : "Activar")"
                                         onclick="return confirm('¿Cambiar estado de @c.Nombre?')">
                                     <i class="bi @(c.EstaActiva ? "bi-toggle-on" : "bi-toggle-off")"></i>

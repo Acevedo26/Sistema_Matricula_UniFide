@@ -152,6 +152,21 @@ namespace ProyectoFinal_AcevedoJoseAndres.Repositories
                 .Include(c => c.Cursos)
                 .FirstOrDefaultAsync(c => c.Id == id);
         }
+
+        /// <inheritdoc/>
+        public new async Task EliminarAsync(int id)
+        {
+            var carrera = await _contexto.Carreras
+                .Include(c => c.Cursos)
+                .Include(c => c.Estudiantes)
+                .FirstOrDefaultAsync(c => c.Id == id);
+
+            if (carrera != null)
+            {
+                _contexto.Carreras.Remove(carrera);
+                await _contexto.SaveChangesAsync();
+            }
+        }
     }
 
     // -------------------------------------------------------
@@ -258,6 +273,19 @@ namespace ProyectoFinal_AcevedoJoseAndres.Repositories
                     .ThenInclude(s => s.Docente)
                         .ThenInclude(d => d!.ApplicationUser)
                 .FirstOrDefaultAsync(c => c.Id == id);
+        }
+
+        // BUG CORREGIDO: ObtenerTodosAsync del base no hace Include de Carrera,
+        // por eso la columna Carrera en Curso/Index mostraba "—" (null).
+        // Se sobreescribe para incluir siempre la carrera relacionada.
+        public override async Task<IEnumerable<Curso>> ObtenerTodosAsync()
+        {
+            return await _contexto.Cursos
+                .Include(c => c.Carrera)
+                .OrderBy(c => c.Carrera!.Nombre)
+                .ThenBy(c => c.SemestreRecomendado)
+                .ThenBy(c => c.Nombre)
+                .ToListAsync();
         }
     }
 
@@ -442,6 +470,13 @@ namespace ProyectoFinal_AcevedoJoseAndres.Repositories
                 IngresosTotal = ingresos,
                 SolicitudesPendientes = pendientes
             };
+        }
+
+        /// <inheritdoc/>
+        public async Task<PeriodoAcademico?> ObtenerPeriodoActivoAsync()
+        {
+            return await _contexto.PeriodosAcademicos
+                .FirstOrDefaultAsync(p => p.EsActivo);
         }
     }
 }

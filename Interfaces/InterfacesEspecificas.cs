@@ -129,6 +129,9 @@ namespace ProyectoFinal_AcevedoJoseAndres.Interfaces
 
         /// <summary>Obtiene estadísticas de matrícula para el dashboard admin.</summary>
         Task<EstadisticasMatricula> ObtenerEstadisticasAsync(int periodoId);
+
+        /// <summary>Obtiene el periodo académico activo actual.</summary>
+        Task<PeriodoAcademico?> ObtenerPeriodoActivoAsync();
     }
 
     // -------------------------------------------------------
@@ -166,7 +169,7 @@ namespace ProyectoFinal_AcevedoJoseAndres.Interfaces
         Task EliminarAsync(int id);
     }
 
-    /// <summary>
+/// <summary>
     /// Contrato para la lógica de negocio del proceso de matrícula.
     /// </summary>
     public interface IMatriculaServicio
@@ -177,12 +180,20 @@ namespace ProyectoFinal_AcevedoJoseAndres.Interfaces
         Task<Matricula> ConfirmarMatriculaAsync(int matriculaId, string metodoPago, string? ultDigitosTarjeta);
         Task<bool> ValidarSinConflictosHorarioAsync(int matriculaId, int nuevaSeccionId);
         Task<EstadisticasMatricula> ObtenerEstadisticasAsync(int periodoId);
+        
+        // HU-021: Cancelar Matrícula de curso
+        Task<MatriculaCurso> CancelarCursoAsync(int matriculaCursoId, string? razon);
+        
+        // HU-022: Lista de Espera
+        Task<string> UnirseAListaEsperaAsync(int seccionId, int estudianteId);
+        Task<bool> ConfirmarDesdeListaEsperaAsync(int listaEsperaId);
+        Task<bool> AbandonarListaEsperaAsync(int listaEsperaId);
     }
 
     // -------------------------------------------------------
     // Clase auxiliar para estadísticas
     // -------------------------------------------------------
-    /// <summary>
+/// <summary>
     /// Datos estadísticos del proceso de matrícula para el dashboard.
     /// </summary>
     public class EstadisticasMatricula
@@ -192,5 +203,59 @@ namespace ProyectoFinal_AcevedoJoseAndres.Interfaces
         public decimal IngresosTotal { get; set; }
         public int SolicitudesPendientes { get; set; }
         public List<(string Curso, int Porcentaje)> CursosMasDemandados { get; set; } = new();
+    }
+
+    // -------------------------------------------------------
+    // Interfaces de Validación de Matrícula (HU-019, HU-020)
+    // -------------------------------------------------------
+
+    /// <summary>
+    /// Contrato para el servicio de validación de matrícula.
+    /// </summary>
+    public interface IValidacionMatriculaRepositorio
+    {
+        /// <summary>Valida los prerequisitos de un curso para un estudiante.</summary>
+        Task<ValidacionPrerequisitoResult> ValidarPrerequisitosAsync(int cursoId, int estudianteId);
+
+        /// <summary>Valida si hay choque de horario con cursos matriculados.</summary>
+        Task<ValidacionHorarioResult> ValidarChoqueHorarioAsync(
+            int nuevaSeccionId, 
+            int estudianteId, 
+            int? periodoAcademicoId = null);
+    }
+
+    /// <summary>
+    /// Resultado de la validación de prerequisitos (HU-019).
+    /// </summary>
+    public class ValidacionPrerequisitoResult
+    {
+        public bool EsValido { get; set; }
+        public int CursoId { get; set; }
+        public int EstudianteId { get; set; }
+        public List<PrerequisitoCumplimiento> Prerequisitos { get; set; } = new();
+        public List<string> MensajesError { get; set; } = new();
+    }
+
+    /// <summary>
+    /// Estado de cumplimiento de un prerequisito específico.
+    /// </summary>
+    public class PrerequisitoCumplimiento
+    {
+        public int CursoId { get; set; }
+        public string CursoNombre { get; set; } = string.Empty;
+        public int NotaMinimaRequerida { get; set; }
+        public bool EstaAprobado { get; set; }
+        public decimal? NotaObtenida { get; set; }
+    }
+
+    /// <summary>
+    /// Resultado de la validación de choque de horario (HU-020).
+    /// </summary>
+    public class ValidacionHorarioResult
+    {
+        public bool EsValido { get; set; }
+        public int? SeccionConflictoId { get; set; }
+        public string? SeccionConflictoNombre { get; set; }
+        public string? MensajeError { get; set; }
     }
 }
