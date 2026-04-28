@@ -1,0 +1,139 @@
+@* BUG 3 CORREGIDO: faltaba el namespace completo del modelo, causaba error de compilación *@
+@model ProyectoFinal_AcevedoJoseAndres.ViewModels.RecuperacionContrasenaViewModel
+@{
+    ViewData["Title"] = "Recuperar Contraseña";
+    Layout = "_Layout";
+    @* Ocultar navbar ya que el usuario puede no estar autenticado *@
+    ViewData["OcultarNav"] = true;
+}
+
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <h1>Recuperar Contraseña</h1>
+            <p>Ingrese su correo institucional para recibir el enlace de recuperación</p>
+        </div>
+
+        @if (TempData["Mensaje"] != null)
+        {
+            <div class="alert alert-success">
+                @TempData["Mensaje"]
+            </div>
+        }
+
+        @* BUG 2 CORREGIDO: el form apuntaba a asp-action="Recuperar" que no existe.
+           El método del controlador se llama "Recuperacion", no "Recuperar".
+           Con el nombre incorrecto el botón de enviar daba 404. *@
+        <form asp-action="Recuperacion" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="form-group">
+                <label asp-for="Email" class="control-label"></label>
+                <input asp-for="Email" class="form-control" placeholder="correo@university.edu" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">
+                Enviar Enlace de Recuperación
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            <a asp-action="Login">¿Recordó su contraseña? Iniciar sesión</a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .auth-container {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 20px;
+    }
+    .auth-card {
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        padding: 40px;
+        width: 100%;
+        max-width: 400px;
+    }
+    .auth-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+    .auth-header h1 {
+        font-size: 24px;
+        color: #333;
+        margin-bottom: 10px;
+    }
+    .auth-header p {
+        color: #666;
+        font-size: 14px;
+    }
+    .form-group {
+        margin-bottom: 20px;
+    }
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: #555;
+        font-weight: 500;
+    }
+    .form-control {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        font-size: 14px;
+        transition: border-color 0.3s;
+    }
+    .form-control:focus {
+        outline: none;
+        border-color: #667eea;
+    }
+    .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        padding: 12px;
+        border-radius: 5px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        width: 100%;
+        transition: transform 0.2s;
+    }
+    .btn-primary:hover {
+        transform: translateY(-2px);
+    }
+    .btn-block {
+        margin-top: 10px;
+    }
+    .auth-footer {
+        text-align: center;
+        margin-top: 20px;
+    }
+    .auth-footer a {
+        color: #667eea;
+        text-decoration: none;
+    }
+    .alert {
+        padding: 12px;
+        border-radius: 5px;
+        margin-bottom: 20px;
+        text-align: center;
+    }
+    .alert-success {
+        background: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+    }
+    .text-danger {
+        color: #dc3545;
+        font-size: 12px;
+    }
+</style>

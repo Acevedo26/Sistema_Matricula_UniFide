@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Mvc;
 using ProyectoFinal_AcevedoJoseAndres.Data;
 using ProyectoFinal_AcevedoJoseAndres.Interfaces;
 using ProyectoFinal_AcevedoJoseAndres.Models;
+using ProyectoFinal_AcevedoJoseAndres.Services;
 using ProyectoFinal_AcevedoJoseAndres.ViewModels;
 
 namespace ProyectoFinal_AcevedoJoseAndres.Controllers
@@ -27,6 +28,7 @@ namespace ProyectoFinal_AcevedoJoseAndres.Controllers
         private readonly RoleManager<IdentityRole> _gestorRoles;
         private readonly ICarreraServicio _servicioCarrera;
         private readonly IEstudianteRepositorio _repositorioEstudiante;
+        private readonly ICorreoServicio _servicioCorreo;
         private readonly ILogger<CuentaController> _logger;
 
         public CuentaController(
@@ -35,6 +37,7 @@ namespace ProyectoFinal_AcevedoJoseAndres.Controllers
             RoleManager<IdentityRole> gestorRoles,
             ICarreraServicio servicioCarrera,
             IEstudianteRepositorio repositorioEstudiante,
+            ICorreoServicio servicioCorreo,
             ILogger<CuentaController> logger)
         {
             _gestorUsuarios = gestorUsuarios;
@@ -42,6 +45,7 @@ namespace ProyectoFinal_AcevedoJoseAndres.Controllers
             _gestorRoles = gestorRoles;
             _servicioCarrera = servicioCarrera;
             _repositorioEstudiante = repositorioEstudiante;
+            _servicioCorreo = servicioCorreo;
             _logger = logger;
         }
 
@@ -52,9 +56,14 @@ namespace ProyectoFinal_AcevedoJoseAndres.Controllers
         [HttpGet]
         public IActionResult Login(string? urlRetorno = null)
         {
-            // Si ya está autenticado, redirigir al dashboard
             if (User.Identity?.IsAuthenticated == true)
+            {
+                if (User.IsInRole(DbInicializador.RolAdministrador))
+                    return RedirectToAction("Dashboard", "Admin");
+                if (User.IsInRole(DbInicializador.RolDocente))
+                    return RedirectToAction("Index", "Docente");
                 return RedirectToAction("Index", "Inicio");
+            }
 
             var modelo = new LoginViewModel { UrlRetorno = urlRetorno };
             return View(modelo);
@@ -88,6 +97,8 @@ namespace ProyectoFinal_AcevedoJoseAndres.Controllers
                 {
                     if (await _gestorUsuarios.IsInRoleAsync(usuario, DbInicializador.RolAdministrador))
                         return RedirectToAction("Dashboard", "Admin");
+                    else if (await _gestorUsuarios.IsInRoleAsync(usuario, DbInicializador.RolDocente))
+                        return RedirectToAction("Index", "Docente");
                     else
                         return RedirectToLocal(modelo.UrlRetorno);
                 }
@@ -181,6 +192,11 @@ namespace ProyectoFinal_AcevedoJoseAndres.Controllers
                 // Iniciar sesión automáticamente tras el registro
                 await _gestorSesion.SignInAsync(nuevoUsuario, isPersistent: false);
 
+                // Enviar correo de bienvenida con el carné asignado (HU-001)
+                if (!string.IsNullOrEmpty(nuevoUsuario.Email))
+                    await _servicioCorreo.EnviarBienvenidaAsync(
+                        nuevoUsuario.Email, modelo.NombreCompleto, carne);
+
                 TempData["RegistroExitoso"] = $"¡Bienvenido/a {modelo.NombreCompleto}! " +
                     $"Tu carné es: {carne}";
 
@@ -222,6 +238,113 @@ namespace ProyectoFinal_AcevedoJoseAndres.Controllers
         public IActionResult AccesoDenegado()
         {
             return View();
+        }
+
+        // -------------------------------------------------------
+        // GET: /Cuenta/Recuperacion
+        // -------------------------------------------------------
+        /// <summary>Muestra el formulario de recuperación de contraseña (HU-003).</summary>
+        [HttpGet]
+        public IActionResult Recuperacion()
+        {
+            return View(new RecuperacionContrasenaViewModel());
+        }
+
+        // -------------------------------------------------------
+        // POST: /Cuenta/Recuperacion
+        // -------------------------------------------------------
+        /// <summary>Procesa la solicitud de recuperación de contraseña (HU-003).</summary>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Recuperacion(RecuperacionContrasenaViewModel modelo)
+        {
+            if (!ModelState.IsValid)
+                return View(modelo);
+
+            var usuario = await _gestorUsuarios.FindByEmailAsync(modelo.Email);
+            
+            // Nunca revelar si el correo existe (HU-003 criterio 6)
+            if (usuario == null)
+            {
+                TempData["Mensaje"] = "Si el correo existe en el sistema, recibirá el enlace de recuperación.";
+                return View(nameof(Recuperacion), modelo);
+            }
+
+            // Generar token de recuperación
+            var token = await _gestorUsuarios.GeneratePasswordResetTokenAsync(usuario);
+
+            // Construir el enlace de recuperación con el token y email codificados
+            var enlace = Url.Action(
+                "NuevaContrasena", "Cuenta",
+                new { token = Uri.EscapeDataString(token), email = Uri.EscapeDataString(usuario.Email ?? "") },
+                Request.Scheme);
+
+            // Enviar correo con el enlace real (HU-003)
+            if (!string.IsNullOrEmpty(usuario.Email) && !string.IsNullOrEmpty(enlace))
+                await _servicioCorreo.EnviarRecuperacionAsync(usuario.Email, enlace);
+
+            _logger.LogInformation("Enlace de recuperación enviado a {Email}", usuario.Email);
+
+            TempData["Mensaje"] = "Si el correo existe en el sistema, recibirá el enlace de recuperación.";
+            return View(nameof(Recuperacion), modelo);
+        }
+
+        // -------------------------------------------------------
+        // GET: /Cuenta/NuevaContrasena
+        // -------------------------------------------------------
+        /// <summary>Muestra el formulario para establecer nueva contraseña (HU-003).</summary>
+        [HttpGet]
+        public IActionResult NuevaContrasena(string token)
+        {
+            if (string.IsNullOrEmpty(token))
+                return BadRequest("Token requerido.");
+
+            return View(new NuevaContrasenaViewModel { Token = token });
+        }
+
+        // -------------------------------------------------------
+        // POST: /Cuenta/NuevaContrasena
+        // -------------------------------------------------------
+        /// <summary>Procesa el cambio de contraseña (HU-003).</summary>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> NuevaContrasena(NuevaContrasenaViewModel modelo)
+        {
+            if (!ModelState.IsValid)
+                return View(modelo);
+
+            // Buscar usuario por email incluido en el token (flujo correcto de reset)
+            // El token de Identity contiene el userId codificado
+            ApplicationUser? usuario = null;
+
+            // Intentar obtener el usuario del claim si está logueado
+            if (User.Identity?.IsAuthenticated == true)
+                usuario = await _gestorUsuarios.GetUserAsync(HttpContext.User);
+
+            // Si no está logueado, buscar por email enviado en el modelo
+            if (usuario == null && !string.IsNullOrEmpty(modelo.Email))
+                usuario = await _gestorUsuarios.FindByEmailAsync(modelo.Email);
+
+            if (usuario == null)
+            {
+                ModelState.AddModelError(string.Empty, "Token inválido o expirado.");
+                return View(modelo);
+            }
+
+            var resultado = await _gestorUsuarios.ResetPasswordAsync(usuario, modelo.Token, modelo.NuevaContrasena);
+
+            if (resultado.Succeeded)
+            {
+                await _gestorSesion.SignOutAsync();
+                _logger.LogInformation("Contraseña cambiada para {Email}", usuario.Email);
+                TempData["Exito"] = "Contraseña cambiada exitosamente. Por favor inicie sesión.";
+                return RedirectToAction(nameof(Login));
+            }
+
+            foreach (var error in resultado.Errors)
+                ModelState.AddModelError(string.Empty, error.Description);
+
+            return View(modelo);
         }
 
         // -------------------------------------------------------

@@ -78,6 +78,46 @@ namespace ProyectoFinal_AcevedoJoseAndres.ViewModels
         public List<Carrera> CarrerasDisponibles { get; set; } = new();
     }
 
+    /// <summary>
+    /// Datos para solicitar recuperación de contraseña.
+    /// Corresponde a HU-003: Recuperación de Contraseña.
+    /// </summary>
+    public class RecuperacionContrasenaViewModel
+    {
+        [Required(ErrorMessage = "El correo electrónico es obligatorio.")]
+        [EmailAddress(ErrorMessage = "Ingrese un correo electrónico válido.")]
+        [Display(Name = "Correo Institucional")]
+        public string Email { get; set; } = string.Empty;
+    }
+
+    /// <summary>
+    /// Datos para establecer una nueva contraseña tras reset.
+    /// Corresponde a HU-003: Recuperación de Contraseña.
+    /// </summary>
+    public class NuevaContrasenaViewModel
+    {
+        [Required]
+        public string Token { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "El correo es obligatorio.")]
+        [EmailAddress]
+        [Display(Name = "Correo Institucional")]
+        public string Email { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "La nueva contraseña es obligatoria.")]
+        [StringLength(100, MinimumLength = 8,
+            ErrorMessage = "La contraseña debe tener entre 8 y 100 caracteres.")]
+        [DataType(DataType.Password)]
+        [Display(Name = "Nueva Contraseña")]
+        public string NuevaContrasena { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Confirme su contraseña.")]
+        [DataType(DataType.Password)]
+        [Compare("NuevaContrasena", ErrorMessage = "Las contraseñas no coinciden.")]
+        [Display(Name = "Confirmar Contraseña")]
+        public string ConfirmacionContrasena { get; set; } = string.Empty;
+    }
+
     // -------------------------------------------------------
     // ViewModels de Carrera
     // -------------------------------------------------------
@@ -127,6 +167,9 @@ namespace ProyectoFinal_AcevedoJoseAndres.ViewModels
         // Estadísticas para mostrar en la vista de detalle
         public int TotalEstudiantes { get; set; }
         public int TotalCursos { get; set; }
+
+        // BUG 9: cantidad de estudiantes activos para mostrar advertencia en edición
+        public int EstudiantesActivos { get; set; }
     }
 
     // -------------------------------------------------------
@@ -186,6 +229,58 @@ namespace ProyectoFinal_AcevedoJoseAndres.ViewModels
 
         // IDs de prerequisitos seleccionados
         public List<int> IdsPrerequisitosSeleccionados { get; set; } = new();
+    }
+
+    /// <summary>
+    /// ViewModel para asignar docente a una sección de curso.
+    /// Corresponde a HU-010: Asignar Docente.
+    /// </summary>
+    public class AsignacionDocenteViewModel
+    {
+        public int SeccionCursoId { get; set; }
+
+        [Required(ErrorMessage = "Debe seleccionar un curso.")]
+        [Display(Name = "Curso")]
+        public int CursoId { get; set; }
+
+        [Required(ErrorMessage = "Debe seleccionar un docente.")]
+        [Display(Name = "Docente")]
+        public int DocenteId { get; set; }
+
+        [Required(ErrorMessage = "El número de sección es obligatorio.")]
+        [StringLength(5)]
+        [Display(Name = "Sección")]
+        public string NumeroSeccion { get; set; } = "01";
+
+        [Required(ErrorMessage = "Los días de clase son obligatorios.")]
+        [StringLength(50)]
+        [Display(Name = "Días (ej: Lun/Mie)")]
+        public string Dias { get; set; } = string.Empty;
+
+        [Required]
+        [Display(Name = "Hora Inicio")]
+        public TimeSpan HoraInicio { get; set; }
+
+        [Required]
+        [Display(Name = "Hora Fin")]
+        public TimeSpan HoraFin { get; set; }
+
+        [StringLength(50)]
+        [Display(Name = "Aula")]
+        public string? Aula { get; set; }
+
+        [Range(1, 500)]
+        [Display(Name = "Cupo Máximo")]
+        public int CupoMaximo { get; set; } = 30;
+
+        public ModalidadCarrera Modalidad { get; set; } = ModalidadCarrera.Presencial;
+
+        [Display(Name = "Periodo Académico")]
+        public int PeriodoAcademicoId { get; set; }
+
+        public List<Docente> DocentesDisponibles { get; set; } = new();
+        public List<Curso> CursosDisponibles { get; set; } = new();
+        public List<PeriodoAcademico> PeriodosDisponibles { get; set; } = new();
     }
 
     // -------------------------------------------------------
@@ -266,23 +361,24 @@ namespace ProyectoFinal_AcevedoJoseAndres.ViewModels
     // -------------------------------------------------------
 
     /// <summary>
-    /// ViewModel para el dashboard del administrador.
+    /// ViewModel para el dashboard del administrador con todos los datos reales de BD.
     /// Corresponde a la Página 10 del prototipo (Panel del Administrador).
     /// </summary>
     public class DashboardAdminViewModel
     {
-        // KPIs principales
+        // KPIs principales desde BD
         public int TotalEstudiantesActivos { get; set; }
         public int TotalCursosAbiertos { get; set; }
         public decimal IngresosTotal { get; set; }
         public int SolicitudesPendientes { get; set; }
+        public int TotalMatriculasActivas { get; set; }
 
         // Variaciones porcentuales vs periodo anterior
-        public double VariacionEstudiantes { get; set; } = 5;
-        public double VariacionCursos { get; set; } = 12;
-        public double VariacionIngresos { get; set; } = 8;
+        public double VariacionEstudiantes { get; set; } = 0;
+        public double VariacionCursos { get; set; } = 0;
+        public double VariacionIngresos { get; set; } = 0;
 
-        // Cursos con mayor demanda
+        // Cursos con mayor demanda (nombre, % ocupación) desde BD
         public List<(string Nombre, int Porcentaje)> CursosMasDemandados { get; set; } = new();
 
         // Alertas del sistema
@@ -290,6 +386,36 @@ namespace ProyectoFinal_AcevedoJoseAndres.ViewModels
 
         // Periodo académico actual
         public string PeriodoActual { get; set; } = string.Empty;
+        public int PeriodoActivoId { get; set; }
+
+        // Estudiantes recientes para la tabla del dashboard
+        public List<EstudianteResumenAdmin> EstudiantesRecientes { get; set; } = new();
+
+        // Matrículas recientes
+        public List<MatriculaResumenAdmin> MatriculasRecientes { get; set; } = new();
+    }
+
+    /// <summary>Resumen de estudiante para la tabla del dashboard admin.</summary>
+    public class EstudianteResumenAdmin
+    {
+        public int Id { get; set; }
+        public string Carne { get; set; } = string.Empty;
+        public string NombreCompleto { get; set; } = string.Empty;
+        public string Carrera { get; set; } = string.Empty;
+        public string Estado { get; set; } = string.Empty;
+        public DateTime FechaIngreso { get; set; }
+    }
+
+    /// <summary>Resumen de matrícula para la tabla del dashboard admin.</summary>
+    public class MatriculaResumenAdmin
+    {
+        public int Id { get; set; }
+        public string Codigo { get; set; } = string.Empty;
+        public string Estudiante { get; set; } = string.Empty;
+        public string Carrera { get; set; } = string.Empty;
+        public string Estado { get; set; } = string.Empty;
+        public decimal Total { get; set; }
+        public DateTime Fecha { get; set; }
     }
 
     /// <summary>Alerta del sistema IA para el panel administrativo.</summary>
@@ -369,5 +495,29 @@ namespace ProyectoFinal_AcevedoJoseAndres.ViewModels
 
         [Display(Name = "Cajas de la Universidad")]
         CajasUniversidad = 3
+    }
+
+    // -------------------------------------------------------
+    // ViewModels de Reportes (HU-024)
+    // -------------------------------------------------------
+
+    /// <summary>
+    /// ViewModel para filtros de reportes.
+    /// </summary>
+    public class FiltroReporteViewModel
+    {
+        [Display(Name = "Carrera")]
+        public int? CarreraId { get; set; }
+
+        [Display(Name = "Fecha Inicio")]
+        public DateTime? FechaInicio { get; set; }
+
+        [Display(Name = "Fecha Fin")]
+        public DateTime? FechaFin { get; set; }
+
+        [Display(Name = "Formato")]
+        public string Formato { get; set; } = "PDF";
+
+        public List<Carrera> Carreras { get; set; } = new();
     }
 }
