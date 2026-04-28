@@ -1,0 +1,94 @@
+@* Views/Solicitud/Index.cshtml — HU-026: Bandeja de Solicitudes Especiales *@
+@model IEnumerable<ProyectoFinal_AcevedoJoseAndres.Models.SolicitudEspecial>
+@{
+    ViewData["Title"] = "Solicitudes Especiales";
+    Layout = "_LayoutAdmin";
+    var estadoActual = Context.Request.Query["estado"].ToString();
+}
+
+<div style="padding:24px;">
+    <div class="admin-topbar">
+        <div class="admin-breadcrumb">Dashboard › <strong>Solicitudes Especiales</strong></div>
+    </div>
+
+    <!-- Filtros por estado -->
+    <div class="card-base mb-4">
+        <form method="get" asp-action="Index" class="d-flex gap-2 flex-wrap align-items-center">
+            <span style="font-size:13px; font-weight:600; color:#374151;">Filtrar por estado:</span>
+            <a asp-action="Index" class="btn-secundario @(string.IsNullOrEmpty(estadoActual) ? "activo" : "")"
+               style="padding:6px 14px; font-size:12px; text-decoration:none;">
+                Todos (@Model.Count())
+            </a>
+            @foreach (var estado in Enum.GetValues<ProyectoFinal_AcevedoJoseAndres.Models.EstadoSolicitud>())
+            {
+                var count = Model.Count(s => s.Estado == estado);
+                <a asp-action="Index" asp-route-estado="@estado"
+                   class="btn-secundario @(estadoActual == estado.ToString() ? "activo" : "")"
+                   style="padding:6px 14px; font-size:12px; text-decoration:none;">
+                    @estado (@count)
+                </a>
+            }
+        </form>
+    </div>
+
+    <!-- Tabla de solicitudes -->
+    <div class="card-base">
+        @if (Model.Any())
+        {
+            <table class="tabla-admin">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Estudiante</th>
+                        <th>Carrera</th>
+                        <th>Tipo</th>
+                        <th>Descripción</th>
+                        <th>Estado</th>
+                        <th>Fecha</th>
+                        <th>Acción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var s in Model)
+                    {
+                        var colorEstado = s.Estado == ProyectoFinal_AcevedoJoseAndres.Models.EstadoSolicitud.Pendiente ? "#FEF3C7" :
+                                          s.Estado == ProyectoFinal_AcevedoJoseAndres.Models.EstadoSolicitud.Aprobada  ? "#D1FAE5" :
+                                          s.Estado == ProyectoFinal_AcevedoJoseAndres.Models.EstadoSolicitud.Rechazada ? "#FEE2E2" : "#EEF2FF";
+                        var textoEstado = s.Estado == ProyectoFinal_AcevedoJoseAndres.Models.EstadoSolicitud.Pendiente ? "#92400E" :
+                                          s.Estado == ProyectoFinal_AcevedoJoseAndres.Models.EstadoSolicitud.Aprobada  ? "#065F46" :
+                                          s.Estado == ProyectoFinal_AcevedoJoseAndres.Models.EstadoSolicitud.Rechazada ? "#991B1B" : "#4F46E5";
+                        <tr>
+                            <td style="font-weight:700; color:#4F46E5;">#@s.Id</td>
+                            <td>@(s.Estudiante?.ApplicationUser?.NombreCompleto ?? "N/A")</td>
+                            <td style="font-size:12px; color:#6B7280;">@(s.Estudiante?.Carrera?.Nombre ?? "N/A")</td>
+                            <td style="font-size:12px;">@s.Tipo</td>
+                            <td style="font-size:12px; max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                                @s.Descripcion
+                            </td>
+                            <td>
+                                <span style="background:@colorEstado; color:@textoEstado;
+                                             padding:3px 10px; border-radius:20px; font-size:11px; font-weight:600;">
+                                    @s.Estado
+                                </span>
+                            </td>
+                            <td style="font-size:12px; color:#6B7280;">@s.FechaSolicitud.ToString("dd/MM/yyyy")</td>
+                            <td>
+                                <a asp-action="Detalles" asp-route-id="@s.Id"
+                                   class="btn-primario" style="padding:5px 12px; font-size:12px; text-decoration:none; width:auto;">
+                                    Ver detalles
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <div class="text-center py-5" style="color:#9CA3AF;">
+                <i class="bi bi-inbox" style="font-size:40px; display:block; margin-bottom:12px;"></i>
+                <p>No hay solicitudes @(string.IsNullOrEmpty(estadoActual) ? "" : $"con estado '{estadoActual}'").</p>
+            </div>
+        }
+    </div>
+</div>
