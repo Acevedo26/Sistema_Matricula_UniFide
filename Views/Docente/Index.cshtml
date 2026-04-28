@@ -1,0 +1,121 @@
+@* Views/Docente/Index.cshtml — Dashboard del Docente *@
+@model IEnumerable<ProyectoFinal_AcevedoJoseAndres.Models.SeccionCurso>
+@{
+    ViewData["Title"] = "Mi Panel Docente";
+}
+
+<div class="dashboard-page pb-5">
+
+    <!-- Bienvenida -->
+    <div class="dashboard-bienvenida">
+        <div class="bienvenida-texto">
+            <div class="badge-periodo">
+                <span class="badge-activo"></span>
+                Periodo @ViewBag.PeriodoCodigo
+            </div>
+            <h1>Bienvenido/a, @ViewBag.NombreDocente.Split(' ')[0] 👋</h1>
+            <p class="bienvenida-descripcion">
+                @ViewBag.GradoAcademico — Panel de gestión académica
+            </p>
+        </div>
+
+        <!-- Resumen rápido -->
+        <div class="card-accion-matricula">
+            <div class="alerta-titulo" style="color:#4F46E5;">
+                <i class="bi bi-journal-text"></i>
+                Resumen del periodo
+            </div>
+            <h3>@Model.Count() sección(es) asignada(s)</h3>
+            <p>@ViewBag.TotalEstudiantes estudiante(s) en total</p>
+            <a asp-action="Perfil" class="btn-primario" style="font-size:13px; padding:10px 16px; text-decoration:none;">
+                Ver mi perfil →
+            </a>
+        </div>
+    </div>
+
+    <!-- Métricas -->
+    <div class="dashboard-metricas">
+        <div class="metrica-card">
+            <div class="metrica-icono"><i class="bi bi-journal-text"></i></div>
+            <div class="metrica-valor">@Model.Count()</div>
+            <div class="metrica-label">Secciones Asignadas</div>
+        </div>
+        <div class="metrica-card">
+            <div class="metrica-icono"><i class="bi bi-people"></i></div>
+            <div class="metrica-valor">@ViewBag.TotalEstudiantes</div>
+            <div class="metrica-label">Estudiantes Totales</div>
+        </div>
+        <div class="metrica-card">
+            <div class="metrica-icono"><i class="bi bi-mortarboard"></i></div>
+            <div class="metrica-valor">@Model.Select(s => s.CursoId).Distinct().Count()</div>
+            <div class="metrica-label">Cursos Distintos</div>
+        </div>
+        <div class="metrica-card">
+            <div class="metrica-icono"><i class="bi bi-calendar3"></i></div>
+            <div class="metrica-valor">@ViewBag.PeriodoCodigo</div>
+            <div class="metrica-label">Periodo Activo</div>
+        </div>
+    </div>
+
+    <!-- Secciones asignadas -->
+    <div class="card-base">
+        <div class="section-titulo mb-3">
+            <h3>Mis Secciones — @ViewBag.PeriodoCodigo</h3>
+        </div>
+
+        @if (!Model.Any())
+        {
+            <div class="text-center py-5" style="color:#9CA3AF;">
+                <i class="bi bi-journal-x" style="font-size:40px; display:block; margin-bottom:12px;"></i>
+                <p>No tienes secciones asignadas en el periodo activo.</p>
+            </div>
+        }
+        else
+        {
+            <div style="display:grid; gap:14px;">
+                @foreach (var s in Model)
+                {
+                    var estudiantesSeccion = s.Matriculas.Count(m => m.Estado == ProyectoFinal_AcevedoJoseAndres.Models.EstadoMatriculaCurso.Matriculado);
+                    var ocupacion = s.CupoMaximo > 0 ? (int)Math.Round((double)estudiantesSeccion / s.CupoMaximo * 100) : 0;
+
+                    <div style="background:white; border:1.5px solid #E5E7EB; border-radius:12px; padding:18px 20px;
+                                display:grid; grid-template-columns:1fr auto; gap:16px; align-items:center;">
+                        <div>
+                            <div style="display:flex; align-items:center; gap:10px; margin-bottom:6px;">
+                                <span style="font-size:11px; font-weight:700; color:#6B7280; background:#F3F4F6;
+                                             padding:2px 8px; border-radius:20px;">
+                                    @(s.Curso?.Codigo ?? "—")
+                                </span>
+                                <span style="font-size:15px; font-weight:700; color:#111827;">
+                                    @(s.Curso?.Nombre ?? "Curso")
+                                </span>
+                                <span style="font-size:12px; color:#6B7280;">Secc. @s.NumeroSeccion</span>
+                            </div>
+                            <div style="display:flex; gap:16px; font-size:12px; color:#6B7280; flex-wrap:wrap;">
+                                <span><i class="bi bi-clock me-1"></i>@s.Dias @s.HoraInicio.ToString(@"hh\:mm")–@s.HoraFin.ToString(@"hh\:mm")</span>
+                                <span><i class="bi bi-geo-alt me-1"></i>@(s.Aula ?? "Virtual")</span>
+                                <span><i class="bi bi-mortarboard me-1"></i>@(s.Curso?.Carrera?.Nombre ?? "—")</span>
+                            </div>
+                            <!-- Barra de ocupación -->
+                            <div style="margin-top:10px;">
+                                <div style="display:flex; justify-content:space-between; font-size:11px; color:#6B7280; margin-bottom:4px;">
+                                    <span>@estudiantesSeccion / @s.CupoMaximo estudiantes</span>
+                                    <span>@ocupacion% ocupado</span>
+                                </div>
+                                <div style="background:#F3F4F6; border-radius:4px; height:5px; overflow:hidden;">
+                                    <div style="width:@ocupacion%; height:100%; background:@(ocupacion >= 90 ? "#EF4444" : ocupacion >= 70 ? "#F59E0B" : "#4F46E5"); border-radius:4px;"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <a asp-action="Estudiantes" asp-route-seccionId="@s.Id"
+                               class="btn-primario" style="width:auto; padding:9px 18px; font-size:13px; text-decoration:none;">
+                                <i class="bi bi-people me-1"></i> Ver estudiantes
+                            </a>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>
