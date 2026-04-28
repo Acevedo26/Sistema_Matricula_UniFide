@@ -1,0 +1,93 @@
+@* Views/Periodo/Editar.cshtml — Formulario para editar periodo académico *@
+@model ProyectoFinal_AcevedoJoseAndres.Models.PeriodoAcademico
+@{
+    ViewData["Title"] = "Editar Periodo";
+    Layout = "_LayoutAdmin";
+}
+
+<div style="padding:24px;">
+    <div class="admin-topbar">
+        <div class="admin-breadcrumb">
+            Dashboard › <a asp-action="Index" style="color:#4F46E5; text-decoration:none;">Periodos</a> › <strong>Editar @Model.Codigo</strong>
+        </div>
+    </div>
+
+    <div class="card-base" style="max-width:700px;">
+        <h3 style="font-size:16px; font-weight:700; margin-bottom:20px;">Editar Periodo: @Model.Codigo</h3>
+
+        <form asp-action="Editar" method="post">
+            @Html.AntiForgeryToken()
+            <input asp-for="Id" type="hidden" />
+            <input asp-for="Codigo" type="hidden" />
+            <input asp-for="Anio" type="hidden" />
+            <input asp-for="Tipo" type="hidden" />
+
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" style="font-size:13px;"></div>
+
+            <div class="row g-3">
+                <div class="col-12">
+                    <label asp-for="Nombre" class="campo-label"></label>
+                    <input asp-for="Nombre" class="campo-input campo-input-sin-icono" />
+                    <span asp-validation-for="Nombre" style="color:#EF4444; font-size:11px;"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="FechaInicioClases" class="campo-label"></label>
+                    <input asp-for="FechaInicioClases" type="date" class="campo-input campo-input-sin-icono" />
+                    <span asp-validation-for="FechaInicioClases" style="color:#EF4444; font-size:11px;"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="FechaFinClases" class="campo-label"></label>
+                    <input asp-for="FechaFinClases" type="date" class="campo-input campo-input-sin-icono" />
+                    <span asp-validation-for="FechaFinClases" style="color:#EF4444; font-size:11px;"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="FechaInicioMatricula" class="campo-label"></label>
+                    <input asp-for="FechaInicioMatricula" type="date" class="campo-input campo-input-sin-icono" />
+                    <span asp-validation-for="FechaInicioMatricula" style="color:#EF4444; font-size:11px;"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="FechaFinMatricula" class="campo-label"></label>
+                    <input asp-for="FechaFinMatricula" type="date" class="campo-input campo-input-sin-icono" />
+                    <span asp-validation-for="FechaFinMatricula" style="color:#EF4444; font-size:11px;"></span>
+                </div>
+                <div class="col-12">
+                    <label asp-for="FechaFinAjustes" class="campo-label"></label>
+                    <input asp-for="FechaFinAjustes" type="date" class="campo-input campo-input-sin-icono" />
+                    <span asp-validation-for="FechaFinAjustes" style="color:#EF4444; font-size:11px;"></span>
+                </div>
+                @if (!Model.EsActivo)
+                {
+                    <div class="col-12">
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <input asp-for="EsActivo" type="checkbox" style="width:16px; height:16px; accent-color:#4F46E5;" />
+                            <label asp-for="EsActivo" style="font-size:13px; color:#374151; margin:0;"></label>
+                        </div>
+                        <span asp-validation-for="EsActivo" style="color:#EF4444; font-size:11px;"></span>
+                    </div>
+                }
+                else
+                {
+                    <input asp-for="EsActivo" type="hidden" value="true" />
+                    <div class="col-12">
+                        <div style="background:#D1FAE5; color:#065F46; padding:10px 14px; border-radius:8px; font-size:13px;">
+                            <i class="bi bi-check-circle-fill me-2"></i>Este es el periodo activo actual.
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div class="d-flex gap-3 mt-4">
+                <button type="submit" class="btn-primario" style="width:auto; padding:10px 24px;">
+                    <i class="bi bi-check-circle me-1"></i> Guardar Cambios
+                </button>
+                <a asp-action="Index" class="btn-secundario" style="padding:10px 20px; text-decoration:none;">
+                    Cancelar
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+}
